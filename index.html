@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="author" content="TaiOne">
+  <meta name="theme-color" content="#f5f3ec">
+  <meta name="description" content="SG MOM Notice &amp; Proration — offline calculator for Singapore Employment Act incomplete-month salary, salary in lieu of notice, and unused annual leave encashment.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="SG MOM Notice &amp; Proration">
+  <meta property="og:description" content="Calculate Singapore MOM incomplete-month salary, salary in lieu of notice, and unused annual leave encashment offline.">
+  <title>SG MOM Notice &amp; Proration</title>
+  <!-- web:head -->
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icons/app-192.png">
+  <link rel="apple-touch-icon" href="./icons/app-180.png">
+  <link rel="stylesheet" href="./style.css">
+  <script defer src="./version.js"></script>
+  <script defer src="./locales.js"></script>
+  <script defer src="./calc.js"></script>
+  <script defer src="./app.js"></script>
+  <script defer src="./site.js"></script>
+  <script defer src="./download.js"></script>
+  <script defer src="./versions.js"></script>
+  <!-- /web:head -->
+</head>
+<body>
+  <main>
+    <header class="topbar">
+      <div class="brand">
+        <div class="title-row">
+          <strong id="appTitle">SG MOM Notice &amp; Proration</strong>
+          <span class="region-badge" data-text="regionBadge">SG Only</span>
+        </div>
+        <span class="ver-wrap" dir="ltr">
+          <small id="version"></small>
+          <small class="beta-tag">· Beta</small>
+          <small class="byline">by TaiOne</small>
+        </span>
+      </div>
+      <div class="top-actions">
+        <select id="language" aria-label="Language"></select>
+        <button id="help" type="button" aria-label="Help" aria-haspopup="dialog">?</button>
+      </div>
+    </header>
+
+    <section class="card hero-card" aria-live="polite">
+      <div class="hero-head">
+        <span class="label" data-text="heroLabel">Estimated net final settlement</span>
+        <span id="statusPill" class="status-pill" data-status="served">Full notice served</span>
+      </div>
+      <div class="hero-metric">
+        <output id="netValue" dir="ltr">S$0.00</output>
+      </div>
+      <div class="hero-meta-grid">
+        <div class="meta-cell">
+          <span class="muted" data-text="requiredEndLabel">Required last day</span>
+          <strong id="requiredEndVal" class="num" dir="ltr">—</strong>
+        </div>
+        <div class="meta-cell">
+          <span class="muted" data-text="shortfallLabel">Unserved notice</span>
+          <strong id="shortfallVal" class="num">—</strong>
+        </div>
+      </div>
+    </section>
+
+    <section class="card controls-card">
+      <div class="field">
+        <span class="label" data-text="modeLabel">Departure scenario</span>
+        <div class="mode-row" role="group">
+          <button type="button" class="mode-btn" data-mode="resign" data-text="modeResign">Resigning (shortfall deducted)</button>
+          <button type="button" class="mode-btn" data-mode="terminate" data-text="modeTerminate">Terminated (employer pays in lieu)</button>
+        </div>
+      </div>
+
+      <div class="num-grid">
+        <div class="field">
+          <label for="monthlyGross" class="label" data-text="grossLabel">Monthly gross pay (SGD)</label>
+          <div class="stepper">
+            <button id="grossDown" type="button" aria-label="-100">−100</button>
+            <input id="monthlyGross" type="number" inputmode="decimal" min="0" max="500000" step="50" value="4800">
+            <button id="grossUp" type="button" aria-label="+100">+100</button>
+          </div>
+          <small class="muted" data-text="grossHint">Basic pay + fixed allowances (excl. OT, bonus, AWS)</small>
+        </div>
+
+        <div class="field">
+          <span class="label" data-text="workWeekLabel">Work schedule</span>
+          <div class="seg-row-3" role="group">
+            <button type="button" class="seg-btn" data-week="5" data-text="week5">5-day</button>
+            <button type="button" class="seg-btn" data-week="5.5" data-text="week55">5.5-day</button>
+            <button type="button" class="seg-btn" data-week="6" data-text="week6">6-day</button>
+          </div>
+          <small class="muted"><span data-text="dailyRateLabel">MOM daily gross rate</span>: <strong id="dailyRateVal" class="num" dir="ltr">S$0.00</strong></small>
+        </div>
+      </div>
+
+      <div class="field">
+        <span class="label" data-text="noticeLabel">Notice period</span>
+        <div class="notice-grid" role="group">
+          <button type="button" class="pill-sm" data-notice="1d" data-text="notice1d">1 day</button>
+          <button type="button" class="pill-sm" data-notice="1w" data-text="notice1w">1 wk</button>
+          <button type="button" class="pill-sm" data-notice="2w" data-text="notice2w">2 wks</button>
+          <button type="button" class="pill-sm" data-notice="4w" data-text="notice4w">4 wks</button>
+          <button type="button" class="pill-sm" data-notice="1m" data-text="notice1m">1 mo</button>
+          <button type="button" class="pill-sm" data-notice="2m" data-text="notice2m">2 mos</button>
+          <button type="button" class="pill-sm" data-notice="3m" data-text="notice3m">3 mos</button>
+        </div>
+      </div>
+
+      <div class="num-grid">
+        <div class="field">
+          <label for="noticeDate" class="label" data-text="noticeDateLabel">Notice given date</label>
+          <input id="noticeDate" type="date">
+        </div>
+        <div class="field">
+          <label for="lastDay" class="label" data-text="lastDayLabel">Last day of work</label>
+          <input id="lastDay" type="date">
+          <div class="quick-row" role="group">
+            <button id="quickImmediate" type="button" class="pill-xs" data-text="quickImmediate">Immediate</button>
+            <button id="quickHalf" type="button" class="pill-xs" data-text="quickHalf">Half notice</button>
+            <button id="quickFull" type="button" class="pill-xs" data-text="quickFull">Full notice</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="num-grid">
+        <div class="field">
+          <label for="unusedLeave" class="label" data-text="leaveLabel">Unused annual leave (days)</label>
+          <div class="stepper">
+            <button id="leaveDown" type="button" aria-label="-0.5">−0.5</button>
+            <input id="unusedLeave" type="number" inputmode="decimal" min="0" max="120" step="0.5" value="4">
+            <button id="leaveUp" type="button" aria-label="+0.5">+0.5</button>
+          </div>
+        </div>
+        <div class="field">
+          <label for="unpaidLeave" class="label" data-text="unpaidLabel">Unpaid leave in final month (days)</label>
+          <div class="stepper">
+            <button id="unpaidDown" type="button" aria-label="-0.5">−0.5</button>
+            <input id="unpaidLeave" type="number" inputmode="decimal" min="0" max="31" step="0.5" value="0">
+            <button id="unpaidUp" type="button" aria-label="+0.5">+0.5</button>
+          </div>
+        </div>
+      </div>
+
+      <details id="prorateBox" class="prorate-box">
+        <summary data-text="prorateSummary">Pro-rate annual leave (MOM rounding)</summary>
+        <div class="prorate-inner">
+          <div class="num-grid">
+            <div class="field">
+              <label for="entitlement" class="label" data-text="entitlementLabel">Annual entitlement (days)</label>
+              <input id="entitlement" type="number" inputmode="numeric" min="0" max="60" step="1" value="14">
+            </div>
+            <div class="field">
+              <label for="completedMonths" class="label" data-text="completedMonthsLabel">Completed months in leave year</label>
+              <input id="completedMonths" type="number" inputmode="numeric" min="0" max="12" step="1" value="11">
+            </div>
+          </div>
+          <div class="prorate-actions">
+            <span id="proratePreview" class="muted num"></span>
+            <button id="applyProrated" type="button" class="pill-xs"></button>
+          </div>
+        </div>
+      </details>
+    </section>
+
+    <section class="card breakdown-card">
+      <h2 class="section-title" data-text="breakdownHeading">MOM Employment Act Breakdown</h2>
+
+      <div class="breakdown-list">
+        <div class="bd-row">
+          <div class="bd-info">
+            <strong data-text="lineProratedTitle">Final month prorated salary</strong>
+            <small id="lineProratedFormula" class="muted num"></small>
+          </div>
+          <strong id="lineProratedAmt" class="bd-amt num" dir="ltr">+S$0.00</strong>
+        </div>
+
+        <div class="bd-row">
+          <div class="bd-info">
+            <strong data-text="lineLeaveTitle">Unused annual leave encashment</strong>
+            <small id="lineLeaveFormula" class="muted num"></small>
+          </div>
+          <strong id="lineLeaveAmt" class="bd-amt num" dir="ltr">+S$0.00</strong>
+        </div>
+
+        <div class="bd-row">
+          <div class="bd-info">
+            <strong data-text="lineNoticeTitle">Salary in lieu of notice</strong>
+            <small id="lineNoticeFormula" class="muted num"></small>
+          </div>
+          <strong id="lineNoticeAmt" class="bd-amt num" dir="ltr">S$0.00</strong>
+        </div>
+      </div>
+
+      <div class="action-row">
+        <button id="copySummary" type="button" class="btn-secondary">
+          <svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          <span data-text="copySummary">Copy breakdown</span>
+        </button>
+        <button id="resetBtn" type="button" class="btn-ghost" data-text="reset">Reset</button>
+      </div>
+      <p id="disclaimerShort" class="disclaimer" data-text="disclaimerShort"></p>
+    </section>
+  </main>
+
+  <dialog aria-labelledby="guide">
+    <form method="dialog">
+      <h2 id="guide" data-text="help">Help &amp; MOM Rules</h2>
+      <button id="close" aria-label="Close">×</button>
+    </form>
+
+    <button id="share" type="button" class="share-btn" data-text="share">Share</button>
+
+    <section class="help-section">
+      <h3 data-text="noticeBasisHeading">Salary in Lieu Calculation Basis</h3>
+      <div class="rule-list" role="group">
+        <button type="button" class="rule-btn" data-notice-basis="prorate" data-text="noticeBasisProrate">MOM Working-Day Proration (by calendar month)</button>
+        <button type="button" class="rule-btn" data-notice-basis="dailyRate" data-text="noticeBasisDaily">MOM Daily Gross Rate (12 × Gross ÷ [52 × Days/Wk])</button>
+      </div>
+      <p data-text="noticeBasisNote"></p>
+    </section>
+
+    <section class="help-section">
+      <h3 data-text="statutoryHeading">Statutory Minimum Notice (if contract is silent)</h3>
+      <p data-text="statutoryNote"></p>
+    </section>
+
+    <section class="help-section">
+      <h3 data-text="regionHeading">Applicable Region &amp; Official Sources (SG)</h3>
+      <p data-text="regionNotice"></p>
+    </section>
+
+    <!-- web:install -->
+    <button id="update" type="button" data-text="checkUpdate" hidden>Check for updates and install</button>
+    <p data-text="browserUpdates"></p>
+    <span id="updateStatus" role="status"></span>
+    <a id="offline" href="./offline.html" download="sg-mom-notice.html">
+      <span data-text="download">Download offline HTML</span> <small dir="ltr">Ctrl+S · ⌘S</small>
+    </a>
+    <p data-text="downloadHelp"></p>
+    <details id="versions">
+      <summary data-text="pastTitle">Version history</summary>
+      <div class="current-version"><span data-text="pastCurrent">Current version</span> <bdi id="activeVersion" dir="ltr"></bdi></div>
+      <p data-text="pastHint"></p>
+      <p id="versionNotice" role="status" hidden></p>
+      <ul id="pastVersions"></ul>
+      <button id="allVersions" type="button" data-text="pastAll" hidden>Show all versions</button>
+    </details>
+    <h3>iPhone / iPad</h3>
+    <p data-text="installApple"></p>
+    <h3>Android</h3>
+    <p data-text="installAndroid"></p>
+    <!-- /web:install -->
+
+    <footer>
+      <p data-text="author"></p>
+      <div class="footer-links">
+        <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">More apps by TaiOne ↗</a>
+        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=sg-mom-notice&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
+        <a href="./LICENSE" dir="ltr">© 2026 TaiOne · MIT License</a>
+      </div>
+    </footer>
+  </dialog>
+
+  <div id="toast" popover="manual" role="status" aria-live="polite">
+    <span id="toastText"></span>
+    <button id="undoBtn" type="button" hidden data-text="undo">Undo</button>
+  </div>
+</body>
+</html>
