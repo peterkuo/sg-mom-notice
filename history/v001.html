@@ -1,0 +1,1888 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; media-src data: blob:; base-uri 'none'; form-action 'none'">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="author" content="TaiOne">
+  <meta name="theme-color" content="#f5f3ec">
+  <meta name="description" content="SG MOM Notice &amp; Proration — offline calculator for Singapore Employment Act incomplete-month salary, salary in lieu of notice, and unused annual leave encashment.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="SG MOM Notice &amp; Proration">
+  <meta property="og:description" content="Calculate Singapore MOM incomplete-month salary, salary in lieu of notice, and unused annual leave encashment offline.">
+  <title>SG MOM Notice &amp; Proration</title>
+  <meta name="robots" content="noindex">
+  <style>
+:root {
+  --bg: #f5f3ec;
+  --surface: #fffef9;
+  --ink: #1f2924;
+  --muted: #5a665f;
+  --accent: #1f5c4d;
+  --accent-soft: #e4efec;
+  --warn: #9a5b13;
+  --warn-soft: #fbf2e1;
+  --danger: #a63429;
+  --danger-soft: #faeae8;
+  --line: #e1dfd4;
+  --soft: #ebe8dd;
+  --radius: 14px;
+  --tap-min: 44px;
+  font: 100%/1.45 system-ui, -apple-system, "Segoe UI", "PingFang SC", "Noto Sans SC", sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+}
+
+* { box-sizing: border-box }
+
+/* Keep the backdrop full-bleed and the header below the upper blur. */
+:root { --top-gap: 40px }
+@supports (height: 1svh) {
+  :root { --top-gap: clamp(40px, 6svh, 72px) }
+}
+@media (max-height: 500px) {
+  :root { --top-gap: 28px }
+}
+
+body {
+  margin: 0;
+  padding: calc(env(safe-area-inset-top, 0px) + var(--top-gap)) max(14px, env(safe-area-inset-right)) max(22px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: grid;
+  justify-items: center;
+}
+
+main {
+  width: min(100%, 48rem);
+  min-width: 0;
+  display: grid;
+  gap: 12px;
+  align-content: start;
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.brand {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.title-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.title-row strong {
+  font-size: 1.08rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.region-badge {
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--soft);
+  color: var(--muted);
+  border: 1px solid var(--line);
+}
+
+.ver-wrap {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 5px;
+  font-size: 0.82rem;
+  color: var(--muted);
+  user-select: text;
+}
+
+.beta-tag { color: var(--muted); font-weight: 500 }
+.byline { color: var(--muted); opacity: 0.85 }
+
+.top-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-inline-start: auto;
+}
+
+button, select, input[type="number"], input[type="date"], #offline {
+  min-width: var(--tap-min);
+  min-height: var(--tap-min);
+  font: inherit;
+  border: 0;
+  border-radius: 11px;
+  background: var(--soft);
+  color: inherit;
+  padding: 8px 10px;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+input[type="date"] {
+  width: 100%;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  cursor: text;
+  font-variant-numeric: tabular-nums;
+}
+
+#language {
+  min-width: max(7.4rem, 112px);
+  max-width: none;
+  white-space: nowrap;
+  font-size: 0.94rem;
+}
+
+button:active { filter: brightness(0.92) }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px }
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+
+.hero-card { gap: 10px }
+
+.hero-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.label {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.status-pill {
+  font-size: 0.78rem;
+  font-weight: 600;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.status-pill[data-status="buyout"] { background: var(--warn-soft); color: var(--warn) }
+.status-pill[data-status="inlieu"] { background: var(--accent-soft); color: var(--accent) }
+
+.hero-metric {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+#netValue {
+  font-size: clamp(2.1rem, 7vw, 3rem);
+  font-weight: 700;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+
+.hero-meta-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+}
+
+.meta-cell {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.meta-cell strong {
+  font-size: 0.94rem;
+}
+
+.num { font-variant-numeric: tabular-nums }
+.muted { color: var(--muted); font-size: 0.82rem }
+
+.field {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+
+.mode-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.mode-btn {
+  font-size: 0.86rem;
+  font-weight: 600;
+  padding: 8px 10px;
+  min-height: 46px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  line-height: 1.25;
+}
+
+.mode-btn[aria-pressed="true"] {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+}
+
+.num-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.stepper {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 6px;
+  align-items: center;
+}
+
+.stepper button {
+  min-width: 52px;
+  font-size: 0.88rem;
+  font-weight: 600;
+  background: var(--soft);
+}
+
+.stepper input[type="number"],
+.prorate-inner input[type="number"] {
+  width: 100%;
+  min-width: 0;
+  text-align: center;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  cursor: text;
+}
+
+.seg-row-3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.seg-btn {
+  font-size: 0.88rem;
+  font-weight: 600;
+  min-height: 44px;
+  padding: 8px 6px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+}
+
+.seg-btn[aria-pressed="true"] {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+}
+
+.notice-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.pill-sm {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 6px 4px;
+  font-size: 0.84rem;
+  font-weight: 600;
+  border: 1px solid var(--line);
+  background: var(--bg);
+}
+
+.pill-sm[aria-pressed="true"] {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+}
+
+.quick-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.pill-xs {
+  min-height: 44px;
+  padding: 6px 8px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  background: var(--bg);
+  border: 1px solid var(--line);
+}
+
+.prorate-box {
+  border-top: 1px solid var(--line);
+  padding-top: 8px;
+}
+
+.prorate-box summary {
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: var(--accent);
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+}
+
+.prorate-inner {
+  display: grid;
+  gap: 10px;
+  padding-top: 8px;
+}
+
+.prorate-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.section-title {
+  margin: 0;
+  font-size: 0.96rem;
+  font-weight: 700;
+}
+
+.breakdown-list {
+  display: grid;
+  gap: 8px;
+}
+
+.bd-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+}
+
+.bd-info {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.bd-info strong {
+  font-size: 0.9rem;
+}
+
+.bd-amt {
+  font-size: 0.98rem;
+  white-space: nowrap;
+  flex: none;
+}
+
+.bd-amt.is-deduct { color: var(--danger) }
+.bd-amt.is-credit { color: var(--accent) }
+
+.action-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+
+.btn-secondary {
+  flex: 1 1 12rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-weight: 600;
+  background: var(--soft);
+  border: 1px solid var(--line);
+}
+
+.btn-ghost {
+  background: transparent;
+  border: 1px solid var(--line);
+  color: var(--muted);
+  padding: 8px 14px;
+}
+
+.btn-ico {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex: none;
+}
+
+.disclaimer {
+  margin: 0;
+  font-size: 0.78rem;
+  color: var(--muted);
+  line-height: 1.45;
+}
+
+@media (max-width: 600px) {
+  .mode-row { grid-template-columns: 1fr }
+  .num-grid { grid-template-columns: 1fr }
+  .hero-meta-grid { grid-template-columns: 1fr }
+  .notice-grid { grid-template-columns: repeat(4, minmax(0, 1fr)) }
+}
+
+/* Help dialog & template update/history/footer rules */
+dialog {
+  color: inherit;
+  width: min(92vw, 30rem);
+  max-height: 86dvh;
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--surface);
+  padding: 20px;
+}
+dialog::backdrop { background: #1f29244d }
+dialog form { display: flex; align-items: center; justify-content: space-between; gap: 10px }
+h2 { margin: 0 }
+h3 { margin: 1rem 0 .25rem; font-size: 1rem }
+p { margin-top: .25rem }
+
+.share-btn {
+  width: 100%;
+  margin-top: 12px;
+  font-weight: 600;
+  background: var(--accent-soft);
+  color: var(--accent);
+  border: 1px solid var(--line);
+}
+
+.help-section {
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--line);
+}
+
+.rule-list {
+  display: grid;
+  gap: 6px;
+  margin-block: 8px;
+}
+
+.rule-btn {
+  text-align: start;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+
+.rule-btn[aria-pressed="true"] {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+}
+
+#offline { display: block; margin-top: 1rem; text-align: center; text-decoration: none }
+footer { border-top: 1px solid #d3d3c9; margin-top: 1.5rem; padding-top: 1rem; font-size: .92rem }
+.footer-links { display: flex; flex-direction: column; align-items: flex-start; gap: .25rem }
+.footer-links a { min-height: 44px; display: inline-flex; align-items: center }
+footer a, summary { color: var(--accent); cursor: pointer }
+pre { white-space: pre-wrap; overflow-wrap: anywhere }
+
+#update[hidden] { display: none }
+#update { max-width: 100%; padding: 8px 12px; border-radius: 10px; background: var(--soft); overflow-wrap: anywhere; margin-top: 12px }
+#update:disabled { opacity: .6 }
+#updateStatus:not(:empty) { display: block; margin-block: 6px; font-size: .94rem }
+#offline { overflow-wrap: anywhere }
+
+#versions { margin-block: 1rem; border-block: 1px solid var(--line, #d3d3c9); overflow-wrap: anywhere }
+#versions summary { display: list-item; margin: 0; padding-block: 12px; min-height: 46px; font-weight: 600; cursor: pointer }
+#versions[open] { padding-bottom: 10px }
+#versions p { margin: 6px 0 12px; font-size: .94rem; line-height: 1.5 }
+.current-version { font-weight: 600 }
+#pastVersions { list-style: none; padding: 0; margin: 0 }
+#pastVersions li { display: flex; align-items: center; gap: 6px; padding: 8px 0; border-top: 1px solid var(--line, #d3d3c9); flex-wrap: wrap }
+#pastVersions div { flex: 1 0 6rem; font-weight: 600; font-variant-numeric: tabular-nums }
+#pastVersions time { display: block; font-weight: 400; font-size: .85rem; color: var(--muted) }
+#pastVersions a, #allVersions { display: flex; align-items: center; justify-content: center; font: inherit; color: inherit; background: var(--soft); text-decoration: none; padding: 8px 12px; border-radius: 12px; min-width: 48px; min-height: 44px; text-align: center; touch-action: manipulation }
+#pastVersions span { display: flex; flex-wrap: wrap; gap: 6px; flex: 2 0 max-content; max-width: 100% }
+#pastVersions a { flex: 1 0 auto; min-width: 4rem; max-width: 100%; overflow-wrap: break-word }
+#allVersions { width: 100%; margin-top: 4px; cursor: pointer }
+#versions [hidden] { display: none }
+#versions :focus-visible { outline: 2px solid currentColor; outline-offset: -2px }
+#pastVersions a:active { opacity: .72 }
+
+#toast {
+  position: fixed;
+  inset: auto auto calc(env(safe-area-inset-bottom, 0px) + 18px) 50%;
+  transform: translateX(-50%);
+  margin: 0;
+  padding: 10px 16px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--surface);
+  font-size: .92rem;
+  max-width: min(92vw, 26rem);
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  text-align: center;
+  box-shadow: 0 6px 20px #0003;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity .18s ease;
+}
+#toast:popover-open, #toast.show { opacity: 1 }
+#toast.has-action { pointer-events: auto }
+#undoBtn[hidden] { display: none }
+#undoBtn {
+  min-width: auto;
+  min-height: 36px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+</style>
+</head>
+<body>
+  <main>
+    <header class="topbar">
+      <div class="brand">
+        <div class="title-row">
+          <strong id="appTitle">SG MOM Notice &amp; Proration</strong>
+          <span class="region-badge" data-text="regionBadge">SG Only</span>
+        </div>
+        <span class="ver-wrap" dir="ltr">
+          <small id="version"></small>
+          <small class="beta-tag">· Beta</small>
+          <small class="byline">by TaiOne</small>
+        </span>
+      </div>
+      <div class="top-actions">
+        <select id="language" aria-label="Language"></select>
+        <button id="help" type="button" aria-label="Help" aria-haspopup="dialog">?</button>
+      </div>
+    </header>
+
+    <section class="card hero-card" aria-live="polite">
+      <div class="hero-head">
+        <span class="label" data-text="heroLabel">Estimated net final settlement</span>
+        <span id="statusPill" class="status-pill" data-status="served">Full notice served</span>
+      </div>
+      <div class="hero-metric">
+        <output id="netValue" dir="ltr">S$0.00</output>
+      </div>
+      <div class="hero-meta-grid">
+        <div class="meta-cell">
+          <span class="muted" data-text="requiredEndLabel">Required last day</span>
+          <strong id="requiredEndVal" class="num" dir="ltr">—</strong>
+        </div>
+        <div class="meta-cell">
+          <span class="muted" data-text="shortfallLabel">Unserved notice</span>
+          <strong id="shortfallVal" class="num">—</strong>
+        </div>
+      </div>
+    </section>
+
+    <section class="card controls-card">
+      <div class="field">
+        <span class="label" data-text="modeLabel">Departure scenario</span>
+        <div class="mode-row" role="group">
+          <button type="button" class="mode-btn" data-mode="resign" data-text="modeResign">Resigning (shortfall deducted)</button>
+          <button type="button" class="mode-btn" data-mode="terminate" data-text="modeTerminate">Terminated (employer pays in lieu)</button>
+        </div>
+      </div>
+
+      <div class="num-grid">
+        <div class="field">
+          <label for="monthlyGross" class="label" data-text="grossLabel">Monthly gross pay (SGD)</label>
+          <div class="stepper">
+            <button id="grossDown" type="button" aria-label="-100">−100</button>
+            <input id="monthlyGross" type="number" inputmode="decimal" min="0" max="500000" step="50" value="4800">
+            <button id="grossUp" type="button" aria-label="+100">+100</button>
+          </div>
+          <small class="muted" data-text="grossHint">Basic pay + fixed allowances (excl. OT, bonus, AWS)</small>
+        </div>
+
+        <div class="field">
+          <span class="label" data-text="workWeekLabel">Work schedule</span>
+          <div class="seg-row-3" role="group">
+            <button type="button" class="seg-btn" data-week="5" data-text="week5">5-day</button>
+            <button type="button" class="seg-btn" data-week="5.5" data-text="week55">5.5-day</button>
+            <button type="button" class="seg-btn" data-week="6" data-text="week6">6-day</button>
+          </div>
+          <small class="muted"><span data-text="dailyRateLabel">MOM daily gross rate</span>: <strong id="dailyRateVal" class="num" dir="ltr">S$0.00</strong></small>
+        </div>
+      </div>
+
+      <div class="field">
+        <span class="label" data-text="noticeLabel">Notice period</span>
+        <div class="notice-grid" role="group">
+          <button type="button" class="pill-sm" data-notice="1d" data-text="notice1d">1 day</button>
+          <button type="button" class="pill-sm" data-notice="1w" data-text="notice1w">1 wk</button>
+          <button type="button" class="pill-sm" data-notice="2w" data-text="notice2w">2 wks</button>
+          <button type="button" class="pill-sm" data-notice="4w" data-text="notice4w">4 wks</button>
+          <button type="button" class="pill-sm" data-notice="1m" data-text="notice1m">1 mo</button>
+          <button type="button" class="pill-sm" data-notice="2m" data-text="notice2m">2 mos</button>
+          <button type="button" class="pill-sm" data-notice="3m" data-text="notice3m">3 mos</button>
+        </div>
+      </div>
+
+      <div class="num-grid">
+        <div class="field">
+          <label for="noticeDate" class="label" data-text="noticeDateLabel">Notice given date</label>
+          <input id="noticeDate" type="date">
+        </div>
+        <div class="field">
+          <label for="lastDay" class="label" data-text="lastDayLabel">Last day of work</label>
+          <input id="lastDay" type="date">
+          <div class="quick-row" role="group">
+            <button id="quickImmediate" type="button" class="pill-xs" data-text="quickImmediate">Immediate</button>
+            <button id="quickHalf" type="button" class="pill-xs" data-text="quickHalf">Half notice</button>
+            <button id="quickFull" type="button" class="pill-xs" data-text="quickFull">Full notice</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="num-grid">
+        <div class="field">
+          <label for="unusedLeave" class="label" data-text="leaveLabel">Unused annual leave (days)</label>
+          <div class="stepper">
+            <button id="leaveDown" type="button" aria-label="-0.5">−0.5</button>
+            <input id="unusedLeave" type="number" inputmode="decimal" min="0" max="120" step="0.5" value="4">
+            <button id="leaveUp" type="button" aria-label="+0.5">+0.5</button>
+          </div>
+        </div>
+        <div class="field">
+          <label for="unpaidLeave" class="label" data-text="unpaidLabel">Unpaid leave in final month (days)</label>
+          <div class="stepper">
+            <button id="unpaidDown" type="button" aria-label="-0.5">−0.5</button>
+            <input id="unpaidLeave" type="number" inputmode="decimal" min="0" max="31" step="0.5" value="0">
+            <button id="unpaidUp" type="button" aria-label="+0.5">+0.5</button>
+          </div>
+        </div>
+      </div>
+
+      <details id="prorateBox" class="prorate-box">
+        <summary data-text="prorateSummary">Pro-rate annual leave (MOM rounding)</summary>
+        <div class="prorate-inner">
+          <div class="num-grid">
+            <div class="field">
+              <label for="entitlement" class="label" data-text="entitlementLabel">Annual entitlement (days)</label>
+              <input id="entitlement" type="number" inputmode="numeric" min="0" max="60" step="1" value="14">
+            </div>
+            <div class="field">
+              <label for="completedMonths" class="label" data-text="completedMonthsLabel">Completed months in leave year</label>
+              <input id="completedMonths" type="number" inputmode="numeric" min="0" max="12" step="1" value="11">
+            </div>
+          </div>
+          <div class="prorate-actions">
+            <span id="proratePreview" class="muted num"></span>
+            <button id="applyProrated" type="button" class="pill-xs"></button>
+          </div>
+        </div>
+      </details>
+    </section>
+
+    <section class="card breakdown-card">
+      <h2 class="section-title" data-text="breakdownHeading">MOM Employment Act Breakdown</h2>
+
+      <div class="breakdown-list">
+        <div class="bd-row">
+          <div class="bd-info">
+            <strong data-text="lineProratedTitle">Final month prorated salary</strong>
+            <small id="lineProratedFormula" class="muted num"></small>
+          </div>
+          <strong id="lineProratedAmt" class="bd-amt num" dir="ltr">+S$0.00</strong>
+        </div>
+
+        <div class="bd-row">
+          <div class="bd-info">
+            <strong data-text="lineLeaveTitle">Unused annual leave encashment</strong>
+            <small id="lineLeaveFormula" class="muted num"></small>
+          </div>
+          <strong id="lineLeaveAmt" class="bd-amt num" dir="ltr">+S$0.00</strong>
+        </div>
+
+        <div class="bd-row">
+          <div class="bd-info">
+            <strong data-text="lineNoticeTitle">Salary in lieu of notice</strong>
+            <small id="lineNoticeFormula" class="muted num"></small>
+          </div>
+          <strong id="lineNoticeAmt" class="bd-amt num" dir="ltr">S$0.00</strong>
+        </div>
+      </div>
+
+      <div class="action-row">
+        <button id="copySummary" type="button" class="btn-secondary">
+          <svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          <span data-text="copySummary">Copy breakdown</span>
+        </button>
+        <button id="resetBtn" type="button" class="btn-ghost" data-text="reset">Reset</button>
+      </div>
+      <p id="disclaimerShort" class="disclaimer" data-text="disclaimerShort"></p>
+    </section>
+  </main>
+
+  <dialog aria-labelledby="guide">
+    <form method="dialog">
+      <h2 id="guide" data-text="help">Help &amp; MOM Rules</h2>
+      <button id="close" aria-label="Close">×</button>
+    </form>
+
+    <button id="share" type="button" class="share-btn" data-text="share">Share</button>
+
+    <section class="help-section">
+      <h3 data-text="noticeBasisHeading">Salary in Lieu Calculation Basis</h3>
+      <div class="rule-list" role="group">
+        <button type="button" class="rule-btn" data-notice-basis="prorate" data-text="noticeBasisProrate">MOM Working-Day Proration (by calendar month)</button>
+        <button type="button" class="rule-btn" data-notice-basis="dailyRate" data-text="noticeBasisDaily">MOM Daily Gross Rate (12 × Gross ÷ [52 × Days/Wk])</button>
+      </div>
+      <p data-text="noticeBasisNote"></p>
+    </section>
+
+    <section class="help-section">
+      <h3 data-text="statutoryHeading">Statutory Minimum Notice (if contract is silent)</h3>
+      <p data-text="statutoryNote"></p>
+    </section>
+
+    <section class="help-section">
+      <h3 data-text="regionHeading">Applicable Region &amp; Official Sources (SG)</h3>
+      <p data-text="regionNotice"></p>
+    </section>
+
+    <p data-text="fixedVersion"></p>
+
+    <footer>
+      <p data-text="author"></p>
+      <div class="footer-links">
+        <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">More apps by TaiOne ↗</a>
+        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=sg-mom-notice&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
+        <details dir="ltr" lang="en"><summary>© 2026 TaiOne · MIT License</summary><pre>MIT License
+
+Copyright (c) 2026 TaiOne
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.</pre></details>
+      </div>
+    </footer>
+  </dialog>
+
+  <div id="toast" popover="manual" role="status" aria-live="polite">
+    <span id="toastText"></span>
+    <button id="undoBtn" type="button" hidden data-text="undo">Undo</button>
+  </div>
+<script>
+const RELEASE = 'v001';
+</script>
+<script>
+'use strict';
+
+// (A)-class Singapore-specific app: UI supports English (en) + Simplified Chinese (zh-CN).
+// Unsupported primary browser languages (incl. zh-TW, zh-HK, ja, ms, etc.) fall back to English per webapp-kit/languages.md.
+const messages = {
+  "en": {
+    "name": "English",
+    "appTitle": "SG MOM Notice & Proration",
+    "regionBadge": "SG Only",
+    "language": "Language",
+    "auto": "Automatic",
+    "help": "Help & MOM Rules",
+    "close": "Close",
+    "share": "Share",
+    "shareCopied": "Link copied.",
+    "shareFailed": "Unable to share or copy the link.",
+    "heroLabel": "Estimated net final settlement",
+    "statusServed": "Full notice served",
+    "statusBuyout": "Employee notice buyout",
+    "statusInLieu": "Employer pays in lieu",
+    "requiredEndLabel": "Required last day",
+    "shortfallLabel": "Unserved notice",
+    "shortfallNone": "0 days (full notice)",
+    "shortfallDays": "{cal} cal. days ({work} work days)",
+    "modeLabel": "Departure scenario",
+    "modeResign": "Resigning (shortfall deducted)",
+    "modeTerminate": "Terminated (employer pays in lieu)",
+    "grossLabel": "Monthly gross pay (SGD)",
+    "grossHint": "Basic pay + fixed allowances (excl. OT, bonus, AWS)",
+    "workWeekLabel": "Work schedule",
+    "week5": "5-day",
+    "week55": "5.5-day",
+    "week6": "6-day",
+    "noticeLabel": "Notice period",
+    "notice1d": "1 day",
+    "notice1w": "1 wk",
+    "notice2w": "2 wks",
+    "notice4w": "4 wks",
+    "notice1m": "1 mo",
+    "notice2m": "2 mos",
+    "notice3m": "3 mos",
+    "noticeDateLabel": "Notice given date",
+    "lastDayLabel": "Last day of work",
+    "quickImmediate": "Immediate",
+    "quickHalf": "Half notice",
+    "quickFull": "Full notice",
+    "leaveLabel": "Unused annual leave (days)",
+    "unpaidLabel": "Unpaid leave in final month (days)",
+    "prorateSummary": "Pro-rate annual leave (MOM rounding)",
+    "entitlementLabel": "Annual entitlement (days)",
+    "completedMonthsLabel": "Completed months in leave year",
+    "proratePreview": "Pro-rated result: {raw} → {rounded} days (≥0.5 rounds up)",
+    "applyProrated": "Use {rounded} days",
+    "breakdownHeading": "MOM Employment Act Breakdown",
+    "lineProratedTitle": "Final month prorated salary",
+    "lineProratedFormula": "{worked} / {total} working days ({ym}) · incl. {ph} PH",
+    "lineNoticeTitle": "Salary in lieu of notice",
+    "lineNoticeNone": "Full notice served — no buyout or payment in lieu",
+    "lineNoticeFormulaProrate": "MOM working-day proration ({work} unserved work days)",
+    "lineNoticeFormulaDaily": "Daily gross S${rate}/d × {work} unserved work days",
+    "lineLeaveTitle": "Unused annual leave encashment",
+    "lineLeaveFormula": "Daily gross S${rate}/d × {days} days (12×Gross ÷ [52×{week}])",
+    "dailyRateLabel": "MOM daily gross rate",
+    "copySummary": "Copy breakdown",
+    "reset": "Reset",
+    "copied": "Breakdown copied to clipboard.",
+    "copyFallback": "Copy failed. Please select and copy from screen.",
+    "resetDone": "Inputs reset.",
+    "undo": "Undo",
+    "disclaimerShort": "Local estimate only (Singapore MOM Employment Act 2025–2026). Not official legal, tax, or CPF advice.",
+    "noticeBasisHeading": "Salary in Lieu Calculation Basis",
+    "noticeBasisProrate": "MOM Working-Day Proration (by calendar month)",
+    "noticeBasisDaily": "MOM Daily Gross Rate (12 × Gross ÷ [52 × Days/Wk])",
+    "noticeBasisNote": "Under MOM guidelines, full unserved calendar months use full monthly gross pay, while partial months follow MOM's working-day incomplete-month formula (rest days excluded; gazetted SG 2025–2026 public holidays on workdays included). Some contracts use the 12×Gross÷(52×Days) daily rate instead.",
+    "statutoryHeading": "Statutory Minimum Notice (if contract is silent)",
+    "statutoryNote": "Employment Act s.10: <26 weeks = 1 day · 26 weeks to <2 years = 1 week · 2 to <5 years = 2 weeks · ≥5 years = 4 weeks. Contractual notice applies when specified.",
+    "regionHeading": "Applicable Region & Official Sources (SG)",
+    "regionNotice": "Built exclusively for Singapore (SG) MOM Employment Act monthly-rated employees using 2025–2026 MOM formulas and gazetted Public Holidays. For local estimation only — not formal legal, payroll, CPF, or IRAS advice. Always verify contract terms and CPF/AW ceilings with HR or MOM.",
+    "pastTitle": "Version history",
+    "pastCurrent": "Current version",
+    "pastHint": "Open a fixed version in a new tab with separate settings, or download its HTML file. Your current app stays unchanged.",
+    "openPast": "Open",
+    "savePast": "Download",
+    "pastAll": "Show all versions",
+    "pastLoading": "Loading…",
+    "pastEmpty": "No earlier versions available.",
+    "pastUnavailable": "Connect to the internet and reopen version history to retry.",
+    "installApple": "In Safari, tap Share → Add to Home Screen → Add.",
+    "installAndroid": "In Chrome, open the ⋮ menu and choose Install or Add to Home screen. Follow the prompts.",
+    "download": "Download offline HTML",
+    "browserUpdates": "Your browser checks for updates when you open this page.",
+    "updates": "To update this installed app, select “Check for updates and install”. The new version takes effect next time you open it.",
+    "downloadHelp": "Save the current version as an offline HTML file. This does not update the installed app. Download again for a newer version.",
+    "fixedVersion": "The HTML file never updates itself, even online. Download it again for a newer version.",
+    "author": "TaiOne sounds like Taiwan. If these little tools make your day a bit easier, I hope they’ll bring Taiwan a little closer to your heart.",
+    "moreApps": "More apps by TaiOne ↗",
+    "moreAppsAria": "More apps by TaiOne (opens in a new tab)",
+    "feedback": "Report issue / suggestion / wish",
+    "checkUpdate": "Check for updates and install",
+    "checking": "Checking…",
+    "latest": "Already up to date.",
+    "updated": "Update saved. It will apply next time you open the app.",
+    "updateFailed": "Update failed. Try again when online.",
+    "summaryTemplate": "SG MOM Notice & Proration ({mode})\nMonthly gross: S${gross} ({week}-day week) · Notice: {noticeDate} -> Last day: {lastDay} (Req: {reqEnd})\nFinal month pay: S${prorated}\nLeave encashment ({leaveDays}d): S${leavePay}\nNotice in lieu: {noticePay}\nEst. net final settlement: S${net}"
+  },
+  "zh-CN": {
+    "name": "简体中文",
+    "appTitle": "新加坡 MOM 离职通知与薪资折算",
+    "regionBadge": "新加坡适用",
+    "language": "语言",
+    "auto": "自动检测",
+    "help": "说明与 MOM 法规",
+    "close": "关闭",
+    "share": "分享",
+    "shareCopied": "已复制链接。",
+    "shareFailed": "无法分享或复制链接。",
+    "heroLabel": "预计离职净结算金额",
+    "statusServed": "已足额履行通知期",
+    "statusBuyout": "员工买断未满通知期",
+    "statusInLieu": "雇主支付代通知金",
+    "requiredEndLabel": "法定/合约期满日",
+    "shortfallLabel": "未满通知期",
+    "shortfallNone": "0 天（已足额）",
+    "shortfallDays": "{cal} 个日历日（{work} 个工作日）",
+    "modeLabel": "离职情境",
+    "modeResign": "主动辞职（未满通知期扣除）",
+    "modeTerminate": "雇主辞退（支付代通知金）",
+    "grossLabel": "月总薪资 Gross Pay (SGD)",
+    "grossHint": "基本工资 + 固定津贴（不含加班费、奖金、AWS）",
+    "workWeekLabel": "每周工作制",
+    "week5": "5 天制",
+    "week55": "5.5 天制",
+    "week6": "6 天制",
+    "noticeLabel": "合约/法定通知期",
+    "notice1d": "1 天",
+    "notice1w": "1 周",
+    "notice2w": "2 周",
+    "notice4w": "4 周",
+    "notice1m": "1 个月",
+    "notice2m": "2 个月",
+    "notice3m": "3 个月",
+    "noticeDateLabel": "发出通知日期",
+    "lastDayLabel": "实际最后工作日",
+    "quickImmediate": "立即离职",
+    "quickHalf": "履行一半",
+    "quickFull": "做满通知期",
+    "leaveLabel": "未休年假折算（天）",
+    "unpaidLabel": "末月无薪假扣除（工作日）",
+    "prorateSummary": "按服务月数折算年假（MOM 进位规则）",
+    "entitlementLabel": "全年年假额度（天）",
+    "completedMonthsLabel": "本年度已做满月数",
+    "proratePreview": "折算结果：{raw} → {rounded} 天（≥0.5 进位）",
+    "applyProrated": "填入 {rounded} 天",
+    "breakdownHeading": "MOM 雇佣法令明细拆解",
+    "lineProratedTitle": "末月非完整月折算薪资",
+    "lineProratedFormula": "{worked} / {total} 个工作日（{ym}）· 含 {ph} 天法定公假",
+    "lineNoticeTitle": "代通知金 / 通知期折算",
+    "lineNoticeNone": "已足额服务通知期，无需支付或扣除代通知金",
+    "lineNoticeFormulaProrate": "MOM 工作日按月折算（未服务 {work} 个工作日）",
+    "lineNoticeFormulaDaily": "日总薪 S${rate}/天 × 未服务 {work} 个工作日",
+    "lineLeaveTitle": "未休年假折现",
+    "lineLeaveFormula": "日总薪 S${rate}/天 × {days} 天（12×月总薪 ÷ [52×{week}]）",
+    "dailyRateLabel": "MOM 日总薪资率",
+    "copySummary": "复制明细",
+    "reset": "重置",
+    "copied": "已复制结算明细到剪贴板。",
+    "copyFallback": "复制失败，请长按屏幕数字手动复制。",
+    "resetDone": "已恢复默认输入。",
+    "undo": "撤销",
+    "disclaimerShort": "仅限本机试算参考（新加坡 MOM 雇佣法令 2025–2026）。非正式法律、税务或 CPF 意见。",
+    "noticeBasisHeading": "代通知金计算方式切换",
+    "noticeBasisProrate": "MOM 工作日按日历月折算（默认）",
+    "noticeBasisDaily": "MOM 日总薪资率（12 × 月总薪 ÷ [52 × 周工作天数]）",
+    "noticeBasisNote": "依新加坡 MOM 指引，完整未服务的日历月按全月 Gross 计；非完整月按工作日比例折算（不含休息日，包含落在工作日的 2025–2026 年法定公假）。部分雇佣合约则直接采用 12×月总薪÷(52×周天数) 日薪率。",
+    "statutoryHeading": "法定最低通知期（若合约未约定）",
+    "statutoryNote": "雇佣法令第 10 条：服务 <26 周 = 1 天 · 26 周至 <2 年 = 1 周 · 2 至 <5 年 = 2 周 · ≥5 年 = 4 周。合约另有约定时以合约为准。",
+    "regionHeading": "适用地区与官方依据（SG）",
+    "regionNotice": "专为新加坡（SG）MOM 雇佣法令月薪制员工设计，内置 2025–2026 年 MOM 公式与法定公共假期。仅供本机试算参考，不构成正式法律、薪酬、CPF 公积金或 IRAS 税务建议，请向公司 HR 或 MOM 核实。",
+    "pastTitle": "历史版本",
+    "pastCurrent": "当前版本",
+    "pastHint": "旧版会在新标签页中打开，版本固定，设置单独保存，不影响当前版本。也可下载单个 HTML 文件。",
+    "openPast": "打开",
+    "savePast": "下载",
+    "pastAll": "显示全部版本",
+    "pastLoading": "正在加载…",
+    "pastEmpty": "暂无可用的旧版。",
+    "pastUnavailable": "加载失败。请联网后重新展开历史版本。",
+    "installApple": "在 Safari 中点“分享”→“添加到主屏幕”→“添加”。",
+    "installAndroid": "在 Chrome 中点按“⋮”，选择“安装”或“添加到主屏幕”，再按提示操作。",
+    "download": "下载离线版 HTML",
+    "browserUpdates": "浏览器每次打开时自动检查并更新。",
+    "updates": "主屏幕版仅在你点击“检查更新并安装”时更新，下次打开时生效。",
+    "downloadHelp": "将当前版本另存为离线 HTML。下载不会更新已安装的应用。更新后请重新下载。",
+    "fixedVersion": "离线 HTML 即使联网也不会自动更新。想用新版时，请重新下载。",
+    "author": "TaiOne，谐音“台湾”。希望你喜欢这些小工具，也因此多喜欢台湾一点。",
+    "moreApps": "查看 TaiOne 的其他应用 ↗",
+    "moreAppsAria": "查看 TaiOne 的其他应用（在新标签页打开）",
+    "feedback": "反馈问题／建议／许愿",
+    "checkUpdate": "检查更新并安装",
+    "checking": "检查中…",
+    "latest": "已是最新版。",
+    "updated": "新版已下载，下次打开时生效。",
+    "updateFailed": "更新失败，请检查网络后重试。",
+    "summaryTemplate": "新加坡 MOM 离职结算（{mode}）\n月总薪资: S${gross}（{week}天制）· 通知日: {noticeDate} -> 最后工作日: {lastDay}（期满: {reqEnd}）\n末月折算薪资: S${prorated}\n未休年假折现（{leaveDays}天）: S${leavePay}\n代通知金: {noticePay}\n预计净结算: S${net}"
+  }
+};
+
+function matchLanguage(tag) {
+  if (!tag) return;
+  const [base, ...parts] = String(tag).toLowerCase().replaceAll('_', '-').split('-');
+  if (base === 'zh') {
+    if (parts.includes('hant')) return Object.hasOwn(messages, 'zh-TW') ? 'zh-TW' : undefined;
+    if (parts.includes('hans')) return Object.hasOwn(messages, 'zh-CN') ? 'zh-CN' : undefined;
+    const region = parts.some(part => ['tw', 'hk', 'mo'].includes(part)) ? 'zh-TW' : 'zh-CN';
+    return Object.hasOwn(messages, region) ? region : undefined;
+  }
+  if (Object.hasOwn(messages, base)) return base;
+}
+
+function detectLanguage(preferences, language) {
+  const primary = preferences?.[0] || language;
+  return matchLanguage(primary) || 'en';
+}
+
+if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, detectLanguage };
+</script>
+<script>
+'use strict';
+
+// Singapore MOM Employment Act calculation engine (2025-2026 constants).
+// Pure UTC calendar math to avoid timezone/DST drift across devices.
+
+const SG_PUBLIC_HOLIDAYS = new Set([
+  // 2025 Gazetted Public Holidays (MOM Singapore)
+  '2025-01-01', '2025-01-29', '2025-01-30', '2025-03-31', '2025-04-18',
+  '2025-05-01', '2025-05-12', '2025-06-07', '2025-08-09', '2025-10-20',
+  '2025-12-25',
+  // 2026 Gazetted Public Holidays (MOM Singapore, incl. Mon observed when Sun PH)
+  '2026-01-01', '2026-02-17', '2026-02-18', '2026-03-21', '2026-04-03',
+  '2026-05-01', '2026-05-27', '2026-05-31', '2026-06-01', '2026-08-09',
+  '2026-08-10', '2026-11-08', '2026-11-09', '2026-12-25'
+]);
+
+const NOTICE_PRESETS = Object.freeze({
+  '1d': { unit: 'days', value: 1 },
+  '1w': { unit: 'weeks', value: 1 },
+  '2w': { unit: 'weeks', value: 2 },
+  '4w': { unit: 'weeks', value: 4 },
+  '1m': { unit: 'months', value: 1 },
+  '2m': { unit: 'months', value: 2 },
+  '3m': { unit: 'months', value: 3 }
+});
+
+const WORK_WEEKS = [5, 5.5, 6];
+
+function round2(n) {
+  return Math.round((Number(n) || 0) * 100) / 100;
+}
+
+function clampNumber(val, min, max, fallback) {
+  const n = Number(val);
+  if (!Number.isFinite(n)) return fallback;
+  return Math.min(max, Math.max(min, n));
+}
+
+function parseIsoDate(str) {
+  if (typeof str !== 'string') return null;
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(str.trim());
+  if (!m) return null;
+  const y = Number(m[1]);
+  const mo = Number(m[2]);
+  const d = Number(m[3]);
+  const dt = new Date(Date.UTC(y, mo - 1, d));
+  if (dt.getUTCFullYear() !== y || dt.getUTCMonth() !== mo - 1 || dt.getUTCDate() !== d) return null;
+  return dt;
+}
+
+function formatIsoDate(dt) {
+  const y = dt.getUTCFullYear();
+  const m = String(dt.getUTCMonth() + 1).padStart(2, '0');
+  const d = String(dt.getUTCDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+}
+
+function daysInMonthUTC(year, monthIndex0) {
+  return new Date(Date.UTC(year, monthIndex0 + 1, 0)).getUTCDate();
+}
+
+function addDaysIso(dateStr, deltaDays) {
+  const dt = parseIsoDate(dateStr);
+  if (!dt) return null;
+  dt.setUTCDate(dt.getUTCDate() + deltaDays);
+  return formatIsoDate(dt);
+}
+
+function diffCalendarDays(startStr, endStr) {
+  const a = parseIsoDate(startStr);
+  const b = parseIsoDate(endStr);
+  if (!a || !b) return 0;
+  return Math.round((b.getTime() - a.getTime()) / 86400000);
+}
+
+// Compute MOM statutory minimum notice preset based on tenure months when contract is silent.
+function statutoryNoticePreset(tenureMonths) {
+  const m = Number(tenureMonths) || 0;
+  if (m < 6) return '1d';
+  if (m < 24) return '1w';
+  if (m < 60) return '2w';
+  return '4w';
+}
+
+// Under MOM Employment Act, notice period includes the day notice is given.
+// Calendar-month notice: e.g. 1 month given 1 Mar -> 31 Mar; 10 Mar -> 9 Apr; 31 Jan -> 28/29 Feb.
+function computeRequiredNoticeEnd(noticeDateStr, noticeKey) {
+  const dt = parseIsoDate(noticeDateStr);
+  if (!dt) return null;
+  const spec = NOTICE_PRESETS[noticeKey] || NOTICE_PRESETS['1m'];
+  if (spec.unit === 'days') {
+    return addDaysIso(noticeDateStr, Math.max(0, spec.value - 1));
+  }
+  if (spec.unit === 'weeks') {
+    return addDaysIso(noticeDateStr, spec.value * 7 - 1);
+  }
+  const y = dt.getUTCFullYear();
+  const m = dt.getUTCMonth();
+  const d = dt.getUTCDate();
+  if (d === 1) {
+    const endMonthTotal = m + spec.value - 1;
+    const ty = y + Math.floor(endMonthTotal / 12);
+    const tm = ((endMonthTotal % 12) + 12) % 12;
+    return formatIsoDate(new Date(Date.UTC(ty, tm, daysInMonthUTC(ty, tm))));
+  }
+  const targetMonthTotal = m + spec.value;
+  const ty = y + Math.floor(targetMonthTotal / 12);
+  const tm = ((targetMonthTotal % 12) + 12) % 12;
+  const td = Math.min(d - 1, daysInMonthUTC(ty, tm));
+  return formatIsoDate(new Date(Date.UTC(ty, tm, td)));
+}
+
+// Working day weight for a UTC date under 5 / 5.5 / 6-day work week.
+// MOM counts paid Public Holidays falling on working days as working days.
+function workingDayWeight(dateObj, workWeek) {
+  const dow = dateObj.getUTCDay(); // 0=Sun, 6=Sat
+  if (dow === 0) return 0;
+  if (dow === 6) {
+    if (workWeek === 6) return 1;
+    if (workWeek === 5.5) return 0.5;
+    return 0;
+  }
+  return 1;
+}
+
+// Count working days and public holidays in [startStr, endStr] inclusive.
+function countWorkingSpan(startStr, endStr, workWeek) {
+  const start = parseIsoDate(startStr);
+  const end = parseIsoDate(endStr);
+  if (!start || !end || start.getTime() > end.getTime()) {
+    return { workingDays: 0, calendarDays: 0, publicHolidays: 0 };
+  }
+  let workingDays = 0;
+  let calendarDays = 0;
+  let publicHolidays = 0;
+  const cur = new Date(start.getTime());
+  while (cur.getTime() <= end.getTime()) {
+    const w = workingDayWeight(cur, workWeek);
+    workingDays += w;
+    calendarDays += 1;
+    if (w > 0 && SG_PUBLIC_HOLIDAYS.has(formatIsoDate(cur))) {
+      publicHolidays += 1;
+    }
+    cur.setUTCDate(cur.getUTCDate() + 1);
+  }
+  return { workingDays, calendarDays, publicHolidays };
+}
+
+function getMonthRange(year, monthIndex0) {
+  const start = formatIsoDate(new Date(Date.UTC(year, monthIndex0, 1)));
+  const end = formatIsoDate(new Date(Date.UTC(year, monthIndex0, daysInMonthUTC(year, monthIndex0))));
+  return { start, end };
+}
+
+// MOM Pro-rated Annual Leave: (completedMonths / 12) * annualEntitlement
+// Rounding rule: < 0.5 rounds down, >= 0.5 rounds up to nearest full day.
+function computeProRatedLeave(annualEntitlement, completedMonths) {
+  const ent = clampNumber(annualEntitlement, 0, 60, 14);
+  const months = clampNumber(completedMonths, 0, 12, 6);
+  const raw = (months / 12) * ent;
+  const whole = Math.floor(raw);
+  const frac = raw - whole;
+  const rounded = frac >= 0.5 - 1e-9 ? whole + 1 : whole;
+  return { raw: round2(raw), rounded };
+}
+
+// MOM Daily Gross Rate of Pay = (12 * Monthly Gross) / (52 * WorkDaysPerWeek)
+function computeDailyGrossRate(monthlyGross, workWeek) {
+  const gross = Math.max(0, Number(monthlyGross) || 0);
+  const days = WORK_WEEKS.includes(Number(workWeek)) ? Number(workWeek) : 5;
+  return (12 * gross) / (52 * days);
+}
+
+function normalizeConfig(input = {}, todayStr = '2026-12-27') {
+  const mode = input.mode === 'terminate' ? 'terminate' : 'resign';
+  const monthlyGross = clampNumber(input.monthlyGross, 0, 500000, 4800);
+  const workWeek = WORK_WEEKS.includes(Number(input.workWeek)) ? Number(input.workWeek) : 5;
+  const noticePeriod = Object.hasOwn(NOTICE_PRESETS, input.noticePeriod) ? input.noticePeriod : '1m';
+  const noticeCalcMode = input.noticeCalcMode === 'dailyRate' ? 'dailyRate' : 'prorate';
+  const fallbackNotice = parseIsoDate(todayStr) ? todayStr : '2026-12-27';
+  const noticeDate = parseIsoDate(input.noticeDate) ? input.noticeDate : fallbackNotice;
+  const requiredEnd = computeRequiredNoticeEnd(noticeDate, noticePeriod);
+  let lastDay = parseIsoDate(input.lastDay) ? input.lastDay : requiredEnd;
+  if (diffCalendarDays(noticeDate, lastDay) < 0) lastDay = noticeDate;
+
+  const unusedLeaveDays = clampNumber(input.unusedLeaveDays, 0, 120, 4);
+  const unpaidLeaveDays = clampNumber(input.unpaidLeaveDays, 0, 31, 0);
+  const annualEntitlement = clampNumber(input.annualEntitlement, 0, 60, 14);
+  const completedMonths = clampNumber(input.completedMonths, 0, 12, 11);
+
+  return {
+    mode,
+    monthlyGross,
+    workWeek,
+    noticePeriod,
+    noticeCalcMode,
+    noticeDate,
+    lastDay,
+    unusedLeaveDays,
+    unpaidLeaveDays,
+    annualEntitlement,
+    completedMonths
+  };
+}
+
+// Compute MOM Incomplete-Month Salary, Salary in Lieu of Notice, and Leave Encashment.
+function computeSettlement(input = {}, todayStr = '2026-12-27') {
+  const cfg = normalizeConfig(input, todayStr);
+  const requiredEnd = computeRequiredNoticeEnd(cfg.noticeDate, cfg.noticePeriod);
+
+  // 1. Final Month Incomplete-Month Salary (MOM working-day formula)
+  const lastDt = parseIsoDate(cfg.lastDay);
+  const finalYear = lastDt.getUTCFullYear();
+  const finalMonth0 = lastDt.getUTCMonth();
+  const monthRange = getMonthRange(finalYear, finalMonth0);
+  const monthTotals = countWorkingSpan(monthRange.start, monthRange.end, cfg.workWeek);
+  const monthWorked = countWorkingSpan(monthRange.start, cfg.lastDay, cfg.workWeek);
+  const effectiveWorkedDays = Math.max(
+    0,
+    Math.min(monthTotals.workingDays, monthWorked.workingDays - cfg.unpaidLeaveDays)
+  );
+  const isFullMonthWorked =
+    monthTotals.workingDays > 0 && effectiveWorkedDays >= monthTotals.workingDays;
+  const proratedSalary = monthTotals.workingDays > 0
+    ? round2(isFullMonthWorked
+      ? cfg.monthlyGross
+      : cfg.monthlyGross * (effectiveWorkedDays / monthTotals.workingDays))
+    : 0;
+
+  // 2. Salary in Lieu of Notice
+  const shortfallCalendarDays = Math.max(0, diffCalendarDays(cfg.lastDay, requiredEnd));
+  const dailyGrossRate = computeDailyGrossRate(cfg.monthlyGross, cfg.workWeek);
+  let unservedWorkingDays = 0;
+  let noticePayRaw = 0;
+  const noticeSegments = [];
+
+  if (shortfallCalendarDays > 0) {
+    const unservedStart = addDaysIso(cfg.lastDay, 1);
+    const totalUnserved = countWorkingSpan(unservedStart, requiredEnd, cfg.workWeek);
+    unservedWorkingDays = totalUnserved.workingDays;
+
+    if (cfg.noticeCalcMode === 'dailyRate') {
+      noticePayRaw = dailyGrossRate * unservedWorkingDays;
+    } else {
+      // Group unserved span by calendar month using MOM incomplete-month proration.
+      let cursor = parseIsoDate(unservedStart);
+      const endDt = parseIsoDate(requiredEnd);
+      while (cursor.getTime() <= endDt.getTime()) {
+        const y = cursor.getUTCFullYear();
+        const m0 = cursor.getUTCMonth();
+        const mr = getMonthRange(y, m0);
+        const segStart = formatIsoDate(cursor);
+        const segEnd = diffCalendarDays(requiredEnd, mr.end) >= 0 ? requiredEnd : mr.end;
+        const mTotal = countWorkingSpan(mr.start, mr.end, cfg.workWeek);
+        const mUnserved = countWorkingSpan(segStart, segEnd, cfg.workWeek);
+        if (mTotal.workingDays > 0 && mUnserved.workingDays > 0) {
+          const fullUnservedMonth = mUnserved.workingDays >= mTotal.workingDays;
+          const amount = fullUnservedMonth
+            ? cfg.monthlyGross
+            : cfg.monthlyGross * (mUnserved.workingDays / mTotal.workingDays);
+          noticePayRaw += amount;
+          noticeSegments.push({
+            year: y,
+            month: m0 + 1,
+            unservedDays: mUnserved.workingDays,
+            monthWorkingDays: mTotal.workingDays,
+            amount: round2(amount)
+          });
+        }
+        cursor = new Date(Date.UTC(y, m0 + 1, 1));
+      }
+    }
+  }
+
+  const noticePay = round2(noticePayRaw);
+  const noticeSigned = cfg.mode === 'resign' ? -noticePay : noticePay;
+
+  // 3. Unused Annual Leave Encashment (MOM Daily Gross Rate)
+  const leaveEncashment = round2(dailyGrossRate * cfg.unusedLeaveDays);
+
+  // 4. Net Final Settlement
+  const netSettlement = round2(proratedSalary + leaveEncashment + noticeSigned);
+
+  let status = 'served';
+  if (shortfallCalendarDays > 0) {
+    status = cfg.mode === 'resign' ? 'buyout' : 'inlieu';
+  }
+
+  const servedCalendarDays = Math.max(1, diffCalendarDays(cfg.noticeDate, cfg.lastDay) + 1);
+  const requiredCalendarDays = Math.max(1, diffCalendarDays(cfg.noticeDate, requiredEnd) + 1);
+
+  return {
+    config: cfg,
+    requiredEnd,
+    servedCalendarDays,
+    requiredCalendarDays,
+    shortfallCalendarDays,
+    unservedWorkingDays,
+    status,
+    finalMonth: {
+      year: finalYear,
+      month: finalMonth0 + 1,
+      totalWorkingDays: monthTotals.workingDays,
+      workedWorkingDays: monthWorked.workingDays,
+      effectiveWorkedDays,
+      publicHolidaysTotal: monthTotals.publicHolidays,
+      publicHolidaysWorked: monthWorked.publicHolidays,
+      isFullMonthWorked
+    },
+    dailyGrossRate: round2(dailyGrossRate),
+    proratedSalary,
+    noticePay,
+    noticeSigned,
+    noticeSegments,
+    leaveEncashment,
+    netSettlement
+  };
+}
+
+if (typeof module !== 'undefined') {
+  module.exports = {
+    SG_PUBLIC_HOLIDAYS,
+    NOTICE_PRESETS,
+    WORK_WEEKS,
+    round2,
+    parseIsoDate,
+    formatIsoDate,
+    addDaysIso,
+    diffCalendarDays,
+    statutoryNoticePreset,
+    computeRequiredNoticeEnd,
+    countWorkingSpan,
+    computeProRatedLeave,
+    computeDailyGrossRate,
+    normalizeConfig,
+    computeSettlement
+  };
+}
+</script>
+<script>
+'use strict';
+
+const el = id => document.getElementById(id);
+const storageKey = 'sg-mom-notice.language';
+const stateKey = 'sg-mom-notice.state.v1';
+const language = el('language');
+const dialog = document.querySelector('dialog');
+const toast = el('toast');
+const toastText = el('toastText');
+const undoBtn = el('undoBtn');
+
+function localTodayIso() {
+  const now = new Date();
+  const y = now.getFullYear();
+  const m = String(now.getMonth() + 1).padStart(2, '0');
+  const d = String(now.getDate()).padStart(2, '0');
+  const iso = `${y}-${m}-${d}`;
+  return parseIsoDate(iso) ? iso : '2026-12-27';
+}
+
+function buildDefaultState() {
+  const today = localTodayIso();
+  const reqEnd = computeRequiredNoticeEnd(today, '1m');
+  return {
+    schemaVersion: 1,
+    mode: 'resign',
+    monthlyGross: 4800,
+    workWeek: 5,
+    noticePeriod: '1m',
+    noticeCalcMode: 'prorate',
+    noticeDate: today,
+    lastDay: reqEnd,
+    unusedLeaveDays: 4,
+    unpaidLeaveDays: 0,
+    annualEntitlement: 14,
+    completedMonths: 11
+  };
+}
+
+let state = loadState();
+let lastUndoSnapshot = null;
+let toastTimer = 0;
+
+function showToast(message, options = {}) {
+  if (!toast || !toastText) return;
+  const durationMs = options.durationMs ?? 1800;
+  clearTimeout(toastTimer);
+  toastText.textContent = String(message ?? '');
+  if (options.canUndo && undoBtn) {
+    undoBtn.hidden = false;
+    toast.classList.add('has-action');
+  } else if (undoBtn) {
+    undoBtn.hidden = true;
+    toast.classList.remove('has-action');
+  }
+  if (typeof toast.showPopover === 'function') {
+    try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
+    try { toast.showPopover(); } catch {}
+  }
+  toast.classList.add('show');
+  toastTimer = setTimeout(() => {
+    toast.classList.remove('show', 'has-action');
+    if (undoBtn) undoBtn.hidden = true;
+    if (typeof toast.hidePopover === 'function') {
+      try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
+    }
+  }, durationMs);
+}
+
+function loadState() {
+  const defaults = buildDefaultState();
+  try {
+    const raw = localStorage.getItem('archive:sg-mom-notice:v001:' + stateKey);
+    if (!raw) return normalizeConfig(defaults, defaults.noticeDate);
+    const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed !== 'object') return normalizeConfig(defaults, defaults.noticeDate);
+    return normalizeConfig(parsed, defaults.noticeDate);
+  } catch {
+    return normalizeConfig(defaults, defaults.noticeDate);
+  }
+}
+
+function saveState() {
+  try {
+    localStorage.setItem('archive:sg-mom-notice:v001:' + stateKey, JSON.stringify({ ...state, schemaVersion: 1 }));
+  } catch {
+    // Ignore storage quota or private mode restrictions cleanly.
+  }
+}
+
+let choice = matchLanguage(new URLSearchParams(location.search).get('lang'));
+try { choice ||= matchLanguage(localStorage.getItem('archive:sg-mom-notice:v001:' + storageKey)); } catch {}
+el('version').textContent = RELEASE;
+language.add(new Option('', 'auto'));
+for (const [code, text] of Object.entries(messages)) language.add(new Option(text.name, code));
+
+function currentLang() {
+  return choice || detectLanguage(navigator.languages, navigator.language);
+}
+
+function formatSGD(amount) {
+  const num = Number(amount) || 0;
+  const abs = Math.abs(num).toLocaleString('en-US', {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2
+  });
+  return (num < 0 ? '−S$' : 'S$') + abs;
+}
+
+function formatSignedSGD(amount) {
+  const num = Number(amount) || 0;
+  const abs = Math.abs(num).toLocaleString('en-US', {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2
+  });
+  if (num > 0) return '+S$' + abs;
+  if (num < 0) return '−S$' + abs;
+  return 'S$0.00';
+}
+
+function translate() {
+  const code = currentLang();
+  const t = messages[code];
+  document.documentElement.lang = code;
+  document.documentElement.dir = 'ltr';
+  document.title = t.appTitle;
+  el('appTitle').textContent = t.appTitle;
+  language.options[0].textContent = t.auto;
+  language.value = choice || 'auto';
+  for (const id of ['language', 'help', 'close']) {
+    const node = el(id);
+    if (node) node.setAttribute('aria-label', t[id]);
+  }
+  for (const node of document.querySelectorAll('[data-text]')) {
+    const key = node.dataset.text;
+    if (Object.hasOwn(t, key)) node.textContent = t[key];
+  }
+  const moreApps = el('moreApps');
+  if (moreApps) moreApps.setAttribute('aria-label', t.moreAppsAria);
+  const fb = el('feedback');
+  if (fb) {
+    const ver = typeof RELEASE === 'string' ? RELEASE : '';
+    const params = new URLSearchParams({ app: 'sg-mom-notice', v: ver, lang: code });
+    fb.setAttribute('href', 'https://peterkuo.github.io/webApps/feedback/?' + params.toString());
+  }
+  render();
+}
+
+language.onchange = () => {
+  choice = matchLanguage(language.value);
+  try {
+    if (choice) localStorage.setItem('archive:sg-mom-notice:v001:' + storageKey, choice);
+    else localStorage.removeItem('archive:sg-mom-notice:v001:' + storageKey);
+  } catch {}
+  if (location.protocol !== 'file:') {
+    const url = new URL(location.href);
+    url.searchParams.delete('lang');
+    history.replaceState(null, '', url);
+  }
+  translate();
+};
+
+window.addEventListener('languagechange', () => { if (!choice) translate(); });
+el('help').onclick = () => dialog.showModal();
+
+const shareBtn = el('share');
+if (shareBtn) {
+  shareBtn.onclick = async () => {
+    const t = messages[currentLang()];
+    const url = /^https?:$/.test(location.protocol) ? location.origin + location.pathname : '';
+    const title = document.title;
+    const summary = url ? `${title} — ${url}` : title;
+    if (typeof navigator.share === 'function') {
+      try {
+        await navigator.share(url ? { title, text: title, url } : { title, text: title });
+        return;
+      } catch (err) {
+        if (err && err.name === 'AbortError') return;
+      }
+    }
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+      try {
+        await navigator.clipboard.writeText(summary);
+        showToast(t.shareCopied);
+        return;
+      } catch {}
+    }
+    try {
+      const area = document.createElement('textarea');
+      area.value = summary;
+      area.setAttribute('readonly', '');
+      area.style.position = 'fixed';
+      area.style.opacity = '0';
+      document.body.append(area);
+      area.select();
+      const ok = document.execCommand('copy');
+      area.remove();
+      showToast(ok ? t.shareCopied : t.shareFailed);
+    } catch {
+      showToast(t.shareFailed);
+    }
+  };
+}
+
+function render() {
+  const t = messages[currentLang()];
+  const result = computeSettlement(state, state.noticeDate);
+  state = result.config;
+
+  // Hero card
+  const pill = el('statusPill');
+  const statusMap = {
+    served: t.statusServed,
+    buyout: t.statusBuyout,
+    inlieu: t.statusInLieu
+  };
+  pill.dataset.status = result.status;
+  pill.textContent = statusMap[result.status];
+
+  el('netValue').textContent = formatSGD(result.netSettlement);
+  el('requiredEndVal').textContent = result.requiredEnd;
+  el('shortfallVal').textContent = result.shortfallCalendarDays > 0
+    ? t.shortfallDays
+        .replace('{cal}', String(result.shortfallCalendarDays))
+        .replace('{work}', String(result.unservedWorkingDays))
+    : t.shortfallNone;
+
+  // Pressed states
+  for (const btn of document.querySelectorAll('[data-mode]')) {
+    btn.setAttribute('aria-pressed', String(btn.dataset.mode === state.mode));
+  }
+  for (const btn of document.querySelectorAll('[data-week]')) {
+    btn.setAttribute('aria-pressed', String(Number(btn.dataset.week) === state.workWeek));
+  }
+  for (const btn of document.querySelectorAll('[data-notice]')) {
+    btn.setAttribute('aria-pressed', String(btn.dataset.notice === state.noticePeriod));
+  }
+  for (const btn of document.querySelectorAll('[data-notice-basis]')) {
+    btn.setAttribute('aria-pressed', String(btn.dataset.noticeBasis === state.noticeCalcMode));
+  }
+
+  // Inputs sync (without clobbering active typing)
+  if (document.activeElement !== el('monthlyGross')) el('monthlyGross').value = String(state.monthlyGross);
+  if (document.activeElement !== el('noticeDate')) el('noticeDate').value = state.noticeDate;
+  if (document.activeElement !== el('lastDay')) el('lastDay').value = state.lastDay;
+  if (document.activeElement !== el('unusedLeave')) el('unusedLeave').value = String(state.unusedLeaveDays);
+  if (document.activeElement !== el('unpaidLeave')) el('unpaidLeave').value = String(state.unpaidLeaveDays);
+  if (document.activeElement !== el('entitlement')) el('entitlement').value = String(state.annualEntitlement);
+  if (document.activeElement !== el('completedMonths')) el('completedMonths').value = String(state.completedMonths);
+
+  el('dailyRateVal').textContent = formatSGD(result.dailyGrossRate);
+
+  // Leave pro-ration helper
+  const pro = computeProRatedLeave(state.annualEntitlement, state.completedMonths);
+  el('proratePreview').textContent = t.proratePreview
+    .replace('{raw}', String(pro.raw))
+    .replace('{rounded}', String(pro.rounded));
+  el('applyProrated').textContent = t.applyProrated.replace('{rounded}', String(pro.rounded));
+
+  // Breakdown lines
+  const ym = `${result.finalMonth.year}-${String(result.finalMonth.month).padStart(2, '0')}`;
+  el('lineProratedFormula').textContent = t.lineProratedFormula
+    .replace('{worked}', String(result.finalMonth.effectiveWorkedDays))
+    .replace('{total}', String(result.finalMonth.totalWorkingDays))
+    .replace('{ym}', ym)
+    .replace('{ph}', String(result.finalMonth.publicHolidaysWorked));
+  el('lineProratedAmt').textContent = formatSignedSGD(result.proratedSalary);
+  el('lineProratedAmt').className = 'bd-amt num ' + (result.proratedSalary > 0 ? 'is-credit' : '');
+
+  el('lineLeaveFormula').textContent = t.lineLeaveFormula
+    .replace('{rate}', result.dailyGrossRate.toFixed(2))
+    .replace('{days}', String(state.unusedLeaveDays))
+    .replace('{week}', String(state.workWeek));
+  el('lineLeaveAmt').textContent = formatSignedSGD(result.leaveEncashment);
+  el('lineLeaveAmt').className = 'bd-amt num ' + (result.leaveEncashment > 0 ? 'is-credit' : '');
+
+  if (result.shortfallCalendarDays === 0) {
+    el('lineNoticeFormula').textContent = t.lineNoticeNone;
+  } else if (state.noticeCalcMode === 'dailyRate') {
+    el('lineNoticeFormula').textContent = t.lineNoticeFormulaDaily
+      .replace('{rate}', result.dailyGrossRate.toFixed(2))
+      .replace('{work}', String(result.unservedWorkingDays));
+  } else {
+    el('lineNoticeFormula').textContent = t.lineNoticeFormulaProrate
+      .replace('{work}', String(result.unservedWorkingDays));
+  }
+  el('lineNoticeAmt').textContent = formatSignedSGD(result.noticeSigned);
+  el('lineNoticeAmt').className = 'bd-amt num ' +
+    (result.noticeSigned < 0 ? 'is-deduct' : result.noticeSigned > 0 ? 'is-credit' : '');
+}
+
+function updateState(patch) {
+  state = normalizeConfig({ ...state, ...patch }, state.noticeDate);
+  saveState();
+  render();
+}
+
+for (const btn of document.querySelectorAll('[data-mode]')) {
+  btn.onclick = () => updateState({ mode: btn.dataset.mode });
+}
+
+for (const btn of document.querySelectorAll('[data-week]')) {
+  btn.onclick = () => updateState({ workWeek: Number(btn.dataset.week) });
+}
+
+for (const btn of document.querySelectorAll('[data-notice]')) {
+  btn.onclick = () => {
+    const noticePeriod = btn.dataset.notice;
+    const reqEnd = computeRequiredNoticeEnd(state.noticeDate, noticePeriod);
+    updateState({ noticePeriod, lastDay: reqEnd });
+  };
+}
+
+for (const btn of document.querySelectorAll('[data-notice-basis]')) {
+  btn.onclick = () => updateState({ noticeCalcMode: btn.dataset.noticeBasis });
+}
+
+el('grossDown').onclick = () => updateState({ monthlyGross: Math.max(0, state.monthlyGross - 100) });
+el('grossUp').onclick = () => updateState({ monthlyGross: state.monthlyGross + 100 });
+el('monthlyGross').oninput = () => {
+  const v = Number(el('monthlyGross').value);
+  if (Number.isFinite(v) && v >= 0) updateState({ monthlyGross: v });
+};
+el('monthlyGross').onblur = () => { el('monthlyGross').value = String(state.monthlyGross); };
+
+el('noticeDate').onchange = () => {
+  const nd = el('noticeDate').value;
+  if (!parseIsoDate(nd)) {
+    el('noticeDate').value = state.noticeDate;
+    return;
+  }
+  const reqEnd = computeRequiredNoticeEnd(nd, state.noticePeriod);
+  updateState({ noticeDate: nd, lastDay: reqEnd });
+};
+
+el('lastDay').onchange = () => {
+  const ld = el('lastDay').value;
+  if (!parseIsoDate(ld)) {
+    el('lastDay').value = state.lastDay;
+    return;
+  }
+  updateState({ lastDay: ld });
+};
+
+el('quickImmediate').onclick = () => updateState({ lastDay: state.noticeDate });
+el('quickHalf').onclick = () => {
+  const reqEnd = computeRequiredNoticeEnd(state.noticeDate, state.noticePeriod);
+  const totalDays = diffCalendarDays(state.noticeDate, reqEnd);
+  const halfDay = addDaysIso(state.noticeDate, Math.floor(totalDays / 2));
+  updateState({ lastDay: halfDay });
+};
+el('quickFull').onclick = () => {
+  const reqEnd = computeRequiredNoticeEnd(state.noticeDate, state.noticePeriod);
+  updateState({ lastDay: reqEnd });
+};
+
+el('leaveDown').onclick = () => updateState({ unusedLeaveDays: Math.max(0, state.unusedLeaveDays - 0.5) });
+el('leaveUp').onclick = () => updateState({ unusedLeaveDays: state.unusedLeaveDays + 0.5 });
+el('unusedLeave').oninput = () => {
+  const v = Number(el('unusedLeave').value);
+  if (Number.isFinite(v) && v >= 0) updateState({ unusedLeaveDays: v });
+};
+el('unusedLeave').onblur = () => { el('unusedLeave').value = String(state.unusedLeaveDays); };
+
+el('unpaidDown').onclick = () => updateState({ unpaidLeaveDays: Math.max(0, state.unpaidLeaveDays - 0.5) });
+el('unpaidUp').onclick = () => updateState({ unpaidLeaveDays: state.unpaidLeaveDays + 0.5 });
+el('unpaidLeave').oninput = () => {
+  const v = Number(el('unpaidLeave').value);
+  if (Number.isFinite(v) && v >= 0) updateState({ unpaidLeaveDays: v });
+};
+el('unpaidLeave').onblur = () => { el('unpaidLeave').value = String(state.unpaidLeaveDays); };
+
+el('entitlement').oninput = () => {
+  const v = Number(el('entitlement').value);
+  if (Number.isFinite(v) && v >= 0) updateState({ annualEntitlement: v });
+};
+el('completedMonths').oninput = () => {
+  const v = Number(el('completedMonths').value);
+  if (Number.isFinite(v) && v >= 0) updateState({ completedMonths: v });
+};
+el('applyProrated').onclick = () => {
+  const pro = computeProRatedLeave(state.annualEntitlement, state.completedMonths);
+  updateState({ unusedLeaveDays: pro.rounded });
+};
+
+el('copySummary').onclick = async () => {
+  const t = messages[currentLang()];
+  const res = computeSettlement(state, state.noticeDate);
+  const text = t.summaryTemplate
+    .replace('{mode}', state.mode === 'resign' ? t.modeResign : t.modeTerminate)
+    .replace('{gross}', state.monthlyGross.toLocaleString('en-US'))
+    .replace('{week}', String(state.workWeek))
+    .replace('{noticeDate}', state.noticeDate)
+    .replace('{lastDay}', state.lastDay)
+    .replace('{reqEnd}', res.requiredEnd)
+    .replace('{prorated}', res.proratedSalary.toFixed(2))
+    .replace('{leaveDays}', String(state.unusedLeaveDays))
+    .replace('{leavePay}', res.leaveEncashment.toFixed(2))
+    .replace('{noticePay}', formatSignedSGD(res.noticeSigned))
+    .replace('{net}', res.netSettlement.toFixed(2));
+  try {
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+      await navigator.clipboard.writeText(text);
+      showToast(t.copied);
+      return;
+    }
+  } catch {}
+  try {
+    const area = document.createElement('textarea');
+    area.value = text;
+    area.setAttribute('readonly', '');
+    area.style.position = 'fixed';
+    area.style.opacity = '0';
+    document.body.append(area);
+    area.select();
+    const ok = document.execCommand('copy');
+    area.remove();
+    showToast(ok ? t.copied : t.copyFallback);
+  } catch {
+    showToast(t.copyFallback);
+  }
+};
+
+el('resetBtn').onclick = () => {
+  lastUndoSnapshot = { ...state };
+  const defaults = buildDefaultState();
+  state = normalizeConfig(defaults, defaults.noticeDate);
+  saveState();
+  render();
+  showToast(messages[currentLang()].resetDone, { durationMs: 4200, canUndo: true });
+};
+
+undoBtn.onclick = () => {
+  if (!lastUndoSnapshot) return;
+  state = normalizeConfig(lastUndoSnapshot, lastUndoSnapshot.noticeDate);
+  lastUndoSnapshot = null;
+  saveState();
+  render();
+  clearTimeout(toastTimer);
+  toast.classList.remove('show', 'has-action');
+  undoBtn.hidden = true;
+  if (typeof toast.hidePopover === 'function') {
+    try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
+  }
+};
+
+document.addEventListener('keydown', event => {
+  if (event.key === '?' && !event.ctrlKey && !event.metaKey && !event.altKey) {
+    const tag = document.activeElement?.tagName;
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+    if (!dialog.open) {
+      event.preventDefault();
+      dialog.showModal();
+    }
+  }
+});
+
+window.addEventListener('error', () => {
+  showToast('Unexpected error. Use Reset if display looks wrong.', { durationMs: 3000 });
+});
+window.addEventListener('unhandledrejection', () => {
+  showToast('Unexpected error. Use Reset if display looks wrong.', { durationMs: 3000 });
+});
+
+translate();
+</script>
+<script>
+(function enableDownload() {
+  if (!/^https?:$/.test(location.protocol)) return;
+  const link = document.createElement('a');
+  link.href = location.pathname;
+  link.download = 'sg-mom-notice-' + RELEASE + '.html';
+  link.dataset.text = 'download';
+  link.textContent = messages[document.documentElement.lang].download;
+  document.querySelector('dialog footer')?.prepend(link);
+  document.addEventListener('keydown',event=>{
+    if (event.defaultPrevented || !event.cancelable || event.altKey || event.shiftKey ||
+        event.ctrlKey===event.metaKey || event.key.toLowerCase()!=='s') return;
+    event.preventDefault();
+    if (!event.repeat) link.click();
+  });
+})();
+</script>
+</body>
+</html>
