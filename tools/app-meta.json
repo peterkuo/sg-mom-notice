@@ -1,0 +1,76 @@
+{
+  "slug": "sg-mom-notice",
+  "region": "SG",
+  "modelFamily": "M12",
+  "defaultLang": "en",
+  "themeColor": "#b91c1c",
+  "bgColor": "#f7f7f4",
+  "displayNameEn": "SG MOM Notice & Proration (Singapore)",
+  "displayNameZh": "新加坡離職通知與薪資折算 (SG)",
+  "shortName": "SG MOM Notice",
+  "descriptionEn": "Offline Singapore MOM Employment Act Sec. 10(3) statutory notice period (1d/1w/2w/4w), Sec. 11 salary in lieu of notice, and unused annual leave encashment calculator.",
+  "langs": ["en", "zh-TW"],
+  "presets": {
+    "statutory1w": {
+      "serviceWeeks": "52",
+      "monthlyGrossSalarySgd": "5000.00",
+      "contractNoticeMonths": "0",
+      "noticeServedDays": "0",
+      "departureMode": "resign",
+      "workDaysPerWeek": "5",
+      "unusedAnnualLeaveDays": "0.0"
+    },
+    "probation1d": {
+      "serviceWeeks": "10",
+      "monthlyGrossSalarySgd": "5000.00",
+      "contractNoticeMonths": "0",
+      "noticeServedDays": "0",
+      "departureMode": "resign",
+      "workDaysPerWeek": "5",
+      "unusedAnnualLeaveDays": "2.0"
+    },
+    "contract1m": {
+      "serviceWeeks": "156",
+      "monthlyGrossSalarySgd": "6000.00",
+      "contractNoticeMonths": "1",
+      "noticeServedDays": "0",
+      "departureMode": "terminate",
+      "workDaysPerWeek": "5",
+      "unusedAnnualLeaveDays": "5.0"
+    },
+    "senior5y": {
+      "serviceWeeks": "260",
+      "monthlyGrossSalarySgd": "8000.00",
+      "contractNoticeMonths": "0",
+      "noticeServedDays": "14",
+      "departureMode": "terminate",
+      "workDaysPerWeek": "5",
+      "unusedAnnualLeaveDays": "7.5"
+    }
+  },
+  "directoryNames": {
+    "en": "SG MOM Notice & Proration (Singapore)",
+    "zh-TW": "新加坡離職通知與薪資折算 (SG)",
+    "zh-CN": "新加坡离职通知与薪资折算 (SG)",
+    "ja": "シンガポール退職通知・日割給与 (SG)",
+    "ko": "싱가포르 퇴직 통지·일할 급여 (SG)",
+    "es": "Preaviso y finiquito MOM (Singapur)",
+    "pt": "Aviso prévio e rescisão MOM (Singapura)",
+    "fr": "Préavis et solde MOM (Singapour)",
+    "de": "Kündigungsfrist & Gehalt MOM (Singapur)",
+    "it": "Preaviso e liquidazione MOM (Singapore)",
+    "ru": "Увольнение и расчёт MOM (Сингапур)",
+    "tr": "İhbar ve maaş hesabı MOM (Singapur)",
+    "ar": "إشعار الاستقالة والراتب MOM (سنغافورة)",
+    "hi": "सिंगापुर MOM नोटिस और वेतन गणना (SG)",
+    "bn": "সিঙ্গাপুর MOM নোটিশ ও বেতন হিসাব (SG)",
+    "id": "Notis & Prorata Gaji MOM (Singapura)",
+    "vi": "Báo nghỉ & lương MOM (Singapore)",
+    "th": "คำนวณบอกกล่าวล่วงหน้าและเงินเดือน MOM (สิงคโปร์)"
+  },
+  "lawScopeZh": "新加坡人力部（MOM）僱傭法令（Employment Act 1968）第 10(3) 條法定離職通知期（<26 週 1 日、26 週–<2 年 1 週、2–<5 年 2 週、≥5 年 4 週）、第 11 條代通知金（Salary in Lieu）與未休年假折現（Daily Gross Rate）之桌機雙欄、手機觸控與 A4 列印",
+  "taskSummaryZh": "新加坡 MOM 法定離職通知期、代通知金與未休年假折現 2026 即時試算、情境預設、CSV 匯出與 A4 列印",
+  "phoneMinimumZh": "觸控目標 ≥ 44px，首屏即見 3 項核心 KPI 指標（代通知金、法定／約定天數、結算淨額）與完整明細",
+  "phoneReasonZh": "行動裝置快速查核新加坡 MOM 法定通知期天數與代通知金",
+  "desktopReasonZh": "桌面瀏覽器核對新加坡 MOM 僱傭法令條文、試算明細與列印存檔"
+}

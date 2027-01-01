@@ -1,0 +1,14 @@
+{
+  "shellVersion": "1.1.0-shell",
+  "slug": "sg-mom-notice",
+  "defaultLang": "en",
+  "accent": "#b91c1c",
+  "accentSoft": "#fef2f2",
+  "hashes": {
+    "calc-shell.js": "b0179bcbbbf1a5904df55312889423a5b1330aedc36fe9255d317654d29b877f",
+    "sw.js": "07067f338f880c9251a2a5288de56553aeb42ee7ce43e6caf02ada45e29e9802",
+    "site.js": "d574c25b6a629f8e805809b13b7e66d1d4fd914030eab0e0a0f76613ff3f0c61",
+    "download.js": "69d192dad1f32c0ec464caad3277a2b784d7197bdf5815f0057c5c3c028ec56a",
+    "style.css": "5a6c8a1730b69ee704306ce666df4b452930e2cb09b3f3e3f8326e9b115a6dbf"
+  }
+}

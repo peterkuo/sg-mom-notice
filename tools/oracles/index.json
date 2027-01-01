@@ -1,0 +1,1204 @@
+{
+  "schemaVersion": "1.0.0",
+  "appId": "sg-mom-notice",
+  "r230Probes": {
+    "amount": {
+      "digits": 2,
+      "decimal": ".",
+      "group": ",",
+      "allowGrouping": false,
+      "allowSpaceGrouping": false,
+      "signed": false,
+      "empty": null,
+      "zero": null,
+      "grouped": [
+        "5,000.00",
+        null
+      ],
+      "min": "100",
+      "max": "50000000",
+      "extra": [
+        [
+          "1.00",
+          100
+        ],
+        [
+          "5000.00",
+          500000
+        ],
+        [
+          "6000.50",
+          600050
+        ],
+        [
+          "0.00",
+          null
+        ],
+        [
+          "-100.00",
+          null
+        ],
+        [
+          "5000.005",
+          null
+        ]
+      ],
+      "basis": "SG-MOM-GROSS-SGD: Strict 2dp SGD monthly gross salary parser (S$1.00..S$500,000.00, ungrouped, unsigned)"
+    },
+    "fields": {
+      "serviceWeeksField": {
+        "field": "serviceWeeks",
+        "outputId": "defaultNoticeDays",
+        "evaluationDate": "2026-06-01",
+        "valid": [
+          "10",
+          1
+        ],
+        "cases": [
+          [
+            "",
+            null
+          ],
+          [
+            "-1",
+            null
+          ],
+          [
+            "2601",
+            null
+          ],
+          [
+            "25.5",
+            null
+          ]
+        ],
+        "basis": "Exact completed weeks of service for Employment Act Sec. 10(3) (0..2600 integer)"
+      },
+      "contractNoticeMonthsField": {
+        "field": "contractNoticeMonths",
+        "outputId": "requiredNoticeDays",
+        "evaluationDate": "2026-06-01",
+        "valid": [
+          "1",
+          30
+        ],
+        "cases": [
+          [
+            "",
+            null
+          ],
+          [
+            "-1",
+            null
+          ],
+          [
+            "13",
+            null
+          ],
+          [
+            "1.5",
+            null
+          ]
+        ],
+        "basis": "Explicit contractual notice in whole months (0=statutory default, 1..12)"
+      },
+      "noticeServedDaysField": {
+        "field": "noticeServedDays",
+        "outputId": "unservedNoticeDays",
+        "evaluationDate": "2026-06-01",
+        "valid": [
+          "3",
+          4
+        ],
+        "cases": [
+          [
+            "",
+            null
+          ],
+          [
+            "-1",
+            null
+          ],
+          [
+            "366",
+            null
+          ],
+          [
+            "2.5",
+            null
+          ]
+        ],
+        "basis": "Calendar days of notice served (0..365 integer)"
+      },
+      "departureModeField": {
+        "field": "departureMode",
+        "outputId": "signedNoticePayCents",
+        "evaluationDate": "2026-06-01",
+        "valid": [
+          "terminate",
+          115385
+        ],
+        "cases": [
+          [
+            "",
+            null
+          ],
+          [
+            "mutual",
+            null
+          ],
+          [
+            "fired",
+            null
+          ]
+        ],
+        "basis": "Departure direction enum (resign / terminate)"
+      },
+      "workDaysPerWeekField": {
+        "field": "workDaysPerWeek",
+        "outputId": "dailyGrossRateCents",
+        "evaluationDate": "2026-06-01",
+        "valid": [
+          "6",
+          19231
+        ],
+        "cases": [
+          [
+            "",
+            null
+          ],
+          [
+            "4",
+            null
+          ],
+          [
+            "7",
+            null
+          ]
+        ],
+        "basis": "MOM work schedule enum (5 / 5.5 / 6 days per week)"
+      }
+    },
+    "boundaries": {
+      "sec10_26WeeksCliff": {
+        "field": "serviceWeeks",
+        "outputId": "defaultNoticeDays",
+        "evaluationDate": "2026-06-01",
+        "before": [
+          "25",
+          1
+        ],
+        "at": [
+          "26",
+          7
+        ],
+        "after": [
+          "27",
+          7
+        ],
+        "basis": "Employment Act Sec. 10(3) exact <26 weeks cliff: 25w = 1 day; 26w = 7 days (1 week)"
+      },
+      "sec10_2YearCliff": {
+        "field": "serviceWeeks",
+        "outputId": "defaultNoticeDays",
+        "evaluationDate": "2026-06-01",
+        "before": [
+          "103",
+          7
+        ],
+        "at": [
+          "104",
+          14
+        ],
+        "after": [
+          "105",
+          14
+        ],
+        "basis": "Employment Act Sec. 10(3) exact 2-year (104w) cliff: 103w = 7 days; 104w = 14 days (2 weeks)"
+      },
+      "sec10_5YearCliff": {
+        "field": "serviceWeeks",
+        "outputId": "defaultNoticeDays",
+        "evaluationDate": "2026-06-01",
+        "before": [
+          "259",
+          14
+        ],
+        "at": [
+          "260",
+          28
+        ],
+        "after": [
+          "261",
+          28
+        ],
+        "basis": "Employment Act Sec. 10(3) exact 5-year (260w) cliff: 259w = 14 days; 260w = 28 days (4 weeks)"
+      }
+    }
+  },
+  "cases": [
+    {
+      "id": "O01",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "sg-mom-ea-notice-2026",
+      "input": {
+        "serviceWeeks": "52",
+        "monthlyGrossSalarySgd": "5000.00",
+        "contractNoticeMonths": "0",
+        "noticeServedDays": "0",
+        "departureMode": "resign",
+        "workDaysPerWeek": "5",
+        "unusedAnnualLeaveDays": "0.0"
+      },
+      "expected": {
+        "defaultNoticeDays": 7,
+        "isContractOverride": false,
+        "requiredNoticeDays": 7,
+        "unservedNoticeDays": 7,
+        "dailyGrossRateCents": 23077,
+        "salaryInLieuCents": 115385,
+        "signedNoticePayCents": -115385,
+        "leaveEncashmentCents": 0,
+        "netSettlementCents": -115385
+      },
+      "sourceRefs": [
+        "https://www.mom.gov.sg/employment-practices/termination-of-employment/termination-with-notice"
+      ],
+      "derivation": [
+        "Default: 52w service (1y), S$5,000, statutory 1w unserved, resign — 52w -> 7d; 500000*12*7/364 = 115384.615 -> 115385c"
+      ]
+    },
+    {
+      "id": "O02",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "sg-mom-ea-notice-2026",
+      "input": {
+        "serviceWeeks": "10",
+        "monthlyGrossSalarySgd": "5000.00",
+        "contractNoticeMonths": "0",
+        "noticeServedDays": "0",
+        "departureMode": "resign",
+        "workDaysPerWeek": "5",
+        "unusedAnnualLeaveDays": "0.0"
+      },
+      "expected": {
+        "defaultNoticeDays": 1,
+        "isContractOverride": false,
+        "requiredNoticeDays": 1,
+        "unservedNoticeDays": 1,
+        "dailyGrossRateCents": 23077,
+        "salaryInLieuCents": 23077,
+        "signedNoticePayCents": -23077,
+        "netSettlementCents": -23077
+      },
+      "sourceRefs": [
+        "https://www.mom.gov.sg/employment-practices/termination-of-employment/termination-with-notice"
+      ],
+      "derivation": [
+        "LAW-SPEC Case 1: 10w (<26w) -> 1 day statutory notice, 0 served — 10w < 26w -> 1d; SIL = dailyGrossRate = 23077c"
+      ]
+    },
+    {
+      "id": "O03",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "sg-mom-ea-notice-2026",
+      "input": {
+        "serviceWeeks": "0",
+        "monthlyGrossSalarySgd": "5000.00",
+        "contractNoticeMonths": "0",
+        "noticeServedDays": "0",
+        "departureMode": "resign",
+        "workDaysPerWeek": "5",
+        "unusedAnnualLeaveDays": "0.0"
+      },
+      "expected": {
+        "defaultNoticeDays": 1,
+        "requiredNoticeDays": 1,
+        "unservedNoticeDays": 1,
+        "salaryInLieuCents": 23077
+      },
+      "sourceRefs": [
+        "https://www.mom.gov.sg/employment-practices/termination-of-employment/termination-with-notice"
+      ],
+      "derivation": [
+        "CLIFF: 0w service (day 1 hire) -> 1 day statutory notice — 0w < 26w -> 1d statutory"
+      ]
+    },
+    {
+      "id": "O04",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "sg-mom-ea-notice-2026",
+      "input": {
+        "serviceWeeks": "25",
+        "monthlyGrossSalarySgd": "5000.00",
+        "contractNoticeMonths": "0",
+        "noticeServedDays": "0",
+        "departureMode": "resign",
+        "workDaysPerWeek": "5",
+        "unusedAnnualLeaveDays": "0.0"
+      },
+      "expected": {
+        "defaultNoticeDays": 1,
+        "requiredNoticeDays": 1,
+        "unservedNoticeDays": 1,
+        "salaryInLieuCents": 23077
+      },
+      "sourceRefs": [
+        "https://www.mom.gov.sg/employment-practices/termination-of-employment/termination-with-notice"
+      ],
+      "derivation": [
+        "CLIFF: 25w service (<26w, fixes old <6m bug) -> 1 day — Exact 25w < 26w -> 1d (NOT 1w)"
+      ]
+    },
+    {
+      "id": "O05",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "sg-mom-ea-notice-2026",
+      "input": {
+        "serviceWeeks": "26",
+        "monthlyGrossSalarySgd": "5000.00",
+        "contractNoticeMonths": "0",
+        "noticeServedDays": "0",
+        "departureMode": "resign",
+        "workDaysPerWeek": "5",
+        "unusedAnnualLeaveDays": "0.0"
+      },
+      "expected": {
+        "defaultNoticeDays": 7,
+        "requiredNoticeDays": 7,
+        "unservedNoticeDays": 7,
+        "salaryInLieuCents": 115385
+      },
+      "sourceRefs": [
+        "https://www.mom.gov.sg/employment-practices/termination-of-employment/termination-with-notice"
+      ],
+      "derivation": [
+        "CLIFF: 26w service (exact 26w) -> 1 week (7 days) — Exact 26w -> 7d (1 week)"
+      ]
+    },
+    {
+      "id": "O06",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "sg-mom-ea-notice-2026",
+      "input": {
+        "serviceWeeks": "103",
+        "monthlyGrossSalarySgd": "5000.00",
+        "contractNoticeMonths": "0",
+        "noticeServedDays": "0",
+        "departureMode": "resign",
+        "workDaysPerWeek": "5",
+        "unusedAnnualLeaveDays": "0.0"
+      },
+      "expected": {
+        "defaultNoticeDays": 7,
+        "requiredNoticeDays": 7,
+        "unservedNoticeDays": 7,
+        "salaryInLieuCents": 115385
+      },
+      "sourceRefs": [
+        "https://www.mom.gov.sg/employment-practices/termination-of-employment/termination-with-notice"
+      ],
+      "derivation": [
+        "CLIFF: 103w service (<2y) -> 1 week (7 days) — 103w < 104w -> 7d"
+      ]
+    },
+    {
+      "id": "O07",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "sg-mom-ea-notice-2026",
+      "input": {
+        "serviceWeeks": "104",
+        "monthlyGrossSalarySgd": "5000.00",
+        "contractNoticeMonths": "0",
+        "noticeServedDays": "0",
+        "departureMode": "resign",
+        "workDaysPerWeek": "5",
+        "unusedAnnualLeaveDays": "0.0"
+      },
+      "expected": {
+        "defaultNoticeDays": 14,
+        "requiredNoticeDays": 14,
+        "unservedNoticeDays": 14,
+        "salaryInLieuCents": 230769
+      },
+      "sourceRefs": [
+        "https://www.mom.gov.sg/employment-practices/termination-of-employment/termination-with-notice"
+      ],
+      "derivation": [
+        "CLIFF: 104w service (exact 2y) -> 2 weeks (14 days) — 104w -> 14d; 500000*12*14/364 = 230769.23 -> 230769c"
+      ]
+    },
+    {
+      "id": "O08",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "sg-mom-ea-notice-2026",
+      "input": {
+        "serviceWeeks": "156",
+        "monthlyGrossSalarySgd": "5000.00",
+        "contractNoticeMonths": "0",
+        "noticeServedDays": "0",
+        "departureMode": "resign",
+        "workDaysPerWeek": "5",
+        "unusedAnnualLeaveDays": "0.0"
+      },
+      "expected": {
+        "defaultNoticeDays": 14,
+        "requiredNoticeDays": 14,
+        "unservedNoticeDays": 14,
+        "salaryInLieuCents": 230769
+      },
+      "sourceRefs": [
+        "https://www.mom.gov.sg/employment-practices/termination-of-employment/termination-with-notice"
+      ],
+      "derivation": [
+        "LAW-SPEC Case 3: 156w service (3y) -> 2 weeks (14 days) — 156w -> 14d; SIL = 230769c"
+      ]
+    },
+    {
+      "id": "O09",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "sg-mom-ea-notice-2026",
+      "input": {
+        "serviceWeeks": "259",
+        "monthlyGrossSalarySgd": "5000.00",
+        "contractNoticeMonths": "0",
+        "noticeServedDays": "0",
+        "departureMode": "resign",
+        "workDaysPerWeek": "5",
+        "unusedAnnualLeaveDays": "0.0"
+      },
+      "expected": {
+        "defaultNoticeDays": 14,
+        "requiredNoticeDays": 14,
+        "unservedNoticeDays": 14,
+        "salaryInLieuCents": 230769
+      },
+      "sourceRefs": [
+        "https://www.mom.gov.sg/employment-practices/termination-of-employment/termination-with-notice"
+      ],
+      "derivation": [
+        "CLIFF: 259w service (<5y) -> 2 weeks (14 days) — 259w < 260w -> 14d"
+      ]
+    },
+    {
+      "id": "O10",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "sg-mom-ea-notice-2026",
+      "input": {
+        "serviceWeeks": "260",
+        "monthlyGrossSalarySgd": "5000.00",
+        "contractNoticeMonths": "0",
+        "noticeServedDays": "0",
+        "departureMode": "resign",
+        "workDaysPerWeek": "5",
+        "unusedAnnualLeaveDays": "0.0"
+      },
+      "expected": {
+        "defaultNoticeDays": 28,
+        "requiredNoticeDays": 28,
+        "unservedNoticeDays": 28,
+        "salaryInLieuCents": 461538
+      },
+      "sourceRefs": [
+        "https://www.mom.gov.sg/employment-practices/termination-of-employment/termination-with-notice"
+      ],
+      "derivation": [
+        "LAW-SPEC Case 4 / CLIFF: 260w service (exact 5y) -> 4 weeks (28 days) — 260w -> 28d; 500000*12*28/364 = 461538.46 -> 461538c"
+      ]
+    },
+    {
+      "id": "O11",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "sg-mom-ea-notice-2026",
+      "input": {
+        "serviceWeeks": "1040",
+        "monthlyGrossSalarySgd": "5000.00",
+        "contractNoticeMonths": "0",
+        "noticeServedDays": "0",
+        "departureMode": "resign",
+        "workDaysPerWeek": "5",
+        "unusedAnnualLeaveDays": "0.0"
+      },
+      "expected": {
+        "defaultNoticeDays": 28,
+        "requiredNoticeDays": 28,
+        "unservedNoticeDays": 28,
+        "salaryInLieuCents": 461538
+      },
+      "sourceRefs": [
+        "https://www.mom.gov.sg/employment-practices/termination-of-employment/termination-with-notice"
+      ],
+      "derivation": [
+        "Long tenure 1040w (20y) -> 4 weeks (28 days) — >=260w -> 28d statutory cap"
+      ]
+    },
+    {
+      "id": "O12",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "sg-mom-ea-notice-2026",
+      "input": {
+        "serviceWeeks": "52",
+        "monthlyGrossSalarySgd": "6000.00",
+        "contractNoticeMonths": "1",
+        "noticeServedDays": "0",
+        "departureMode": "terminate",
+        "workDaysPerWeek": "5",
+        "unusedAnnualLeaveDays": "0.0"
+      },
+      "expected": {
+        "defaultNoticeDays": 7,
+        "isContractOverride": true,
+        "requiredNoticeDays": 30,
+        "unservedNoticeDays": 30,
+        "dailyGrossRateCents": 27692,
+        "salaryInLieuCents": 600000,
+        "signedNoticePayCents": 600000,
+        "netSettlementCents": 600000
+      },
+      "sourceRefs": [
+        "https://www.mom.gov.sg/employment-practices/termination-of-employment/termination-with-notice"
+      ],
+      "derivation": [
+        "LAW-SPEC Case 5: 1m contractual notice unserved, S$6,000, terminate — 1m contractual * S$6,000 = S$6,000.00 exact"
+      ]
+    },
+    {
+      "id": "O13",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "sg-mom-ea-notice-2026",
+      "input": {
+        "serviceWeeks": "52",
+        "monthlyGrossSalarySgd": "6000.00",
+        "contractNoticeMonths": "1",
+        "noticeServedDays": "15",
+        "departureMode": "resign",
+        "workDaysPerWeek": "5",
+        "unusedAnnualLeaveDays": "0.0"
+      },
+      "expected": {
+        "requiredNoticeDays": 30,
+        "unservedNoticeDays": 15,
+        "salaryInLieuCents": 300000,
+        "signedNoticePayCents": -300000,
+        "netSettlementCents": -300000
+      },
+      "sourceRefs": [
+        "https://www.mom.gov.sg/employment-practices/termination-of-employment/termination-with-notice"
+      ],
+      "derivation": [
+        "1m contractual notice, half served (15d of 30d), S$6,000, resign — 15/30 * 600000 = 300000c"
+      ]
+    },
+    {
+      "id": "O14",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "sg-mom-ea-notice-2026",
+      "input": {
+        "serviceWeeks": "52",
+        "monthlyGrossSalarySgd": "6000.00",
+        "contractNoticeMonths": "1",
+        "noticeServedDays": "30",
+        "departureMode": "resign",
+        "workDaysPerWeek": "5",
+        "unusedAnnualLeaveDays": "0.0"
+      },
+      "expected": {
+        "requiredNoticeDays": 30,
+        "unservedNoticeDays": 0,
+        "salaryInLieuCents": 0,
+        "signedNoticePayCents": 0,
+        "netSettlementCents": 0
+      },
+      "sourceRefs": [
+        "https://www.mom.gov.sg/employment-practices/termination-of-employment/termination-with-notice"
+      ],
+      "derivation": [
+        "1m contractual notice, fully served (30d), S$6,000 -> S$0 SIL — Full notice served -> 0 unserved, S$0 SIL"
+      ]
+    },
+    {
+      "id": "O15",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "sg-mom-ea-notice-2026",
+      "input": {
+        "serviceWeeks": "52",
+        "monthlyGrossSalarySgd": "6000.00",
+        "contractNoticeMonths": "1",
+        "noticeServedDays": "45",
+        "departureMode": "resign",
+        "workDaysPerWeek": "5",
+        "unusedAnnualLeaveDays": "0.0"
+      },
+      "expected": {
+        "requiredNoticeDays": 30,
+        "unservedNoticeDays": 0,
+        "salaryInLieuCents": 0,
+        "netSettlementCents": 0
+      },
+      "sourceRefs": [
+        "https://www.mom.gov.sg/employment-practices/termination-of-employment/termination-with-notice"
+      ],
+      "derivation": [
+        "1m contractual notice, over-served (45d > 30d) -> 0 unserved — Served > required clamps unserved to 0"
+      ]
+    },
+    {
+      "id": "O16",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "sg-mom-ea-notice-2026",
+      "input": {
+        "serviceWeeks": "52",
+        "monthlyGrossSalarySgd": "6000.00",
+        "contractNoticeMonths": "2",
+        "noticeServedDays": "0",
+        "departureMode": "terminate",
+        "workDaysPerWeek": "5",
+        "unusedAnnualLeaveDays": "0.0"
+      },
+      "expected": {
+        "isContractOverride": true,
+        "requiredNoticeDays": 60,
+        "unservedNoticeDays": 60,
+        "salaryInLieuCents": 1200000,
+        "signedNoticePayCents": 1200000,
+        "netSettlementCents": 1200000
+      },
+      "sourceRefs": [
+        "https://www.mom.gov.sg/employment-practices/termination-of-employment/termination-with-notice"
+      ],
+      "derivation": [
+        "2m contractual notice unserved, S$6,000, terminate -> S$12,000 — 2m * S$6,000 = S$12,000.00"
+      ]
+    },
+    {
+      "id": "O17",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "sg-mom-ea-notice-2026",
+      "input": {
+        "serviceWeeks": "52",
+        "monthlyGrossSalarySgd": "6000.00",
+        "contractNoticeMonths": "2",
+        "noticeServedDays": "20",
+        "departureMode": "terminate",
+        "workDaysPerWeek": "5",
+        "unusedAnnualLeaveDays": "0.0"
+      },
+      "expected": {
+        "requiredNoticeDays": 60,
+        "unservedNoticeDays": 40,
+        "salaryInLieuCents": 800000,
+        "signedNoticePayCents": 800000,
+        "netSettlementCents": 800000
+      },
+      "sourceRefs": [
+        "https://www.mom.gov.sg/employment-practices/termination-of-employment/termination-with-notice"
+      ],
+      "derivation": [
+        "2m contractual notice, 20d served (40d unserved), S$6,000 — 40/60 * 1200000 = 800000c"
+      ]
+    },
+    {
+      "id": "O18",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "sg-mom-ea-notice-2026",
+      "input": {
+        "serviceWeeks": "52",
+        "monthlyGrossSalarySgd": "5000.00",
+        "contractNoticeMonths": "3",
+        "noticeServedDays": "0",
+        "departureMode": "resign",
+        "workDaysPerWeek": "5",
+        "unusedAnnualLeaveDays": "0.0"
+      },
+      "expected": {
+        "requiredNoticeDays": 90,
+        "unservedNoticeDays": 90,
+        "salaryInLieuCents": 1500000,
+        "signedNoticePayCents": -1500000,
+        "netSettlementCents": -1500000
+      },
+      "sourceRefs": [
+        "https://www.mom.gov.sg/employment-practices/termination-of-employment/termination-with-notice"
+      ],
+      "derivation": [
+        "3m contractual notice unserved, S$5,000, resign -> -S$15,000 — 3m * S$5,000 = S$15,000.00"
+      ]
+    },
+    {
+      "id": "O19",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "sg-mom-ea-notice-2026",
+      "input": {
+        "serviceWeeks": "10",
+        "monthlyGrossSalarySgd": "5000.00",
+        "contractNoticeMonths": "0",
+        "noticeServedDays": "1",
+        "departureMode": "resign",
+        "workDaysPerWeek": "5",
+        "unusedAnnualLeaveDays": "0.0"
+      },
+      "expected": {
+        "defaultNoticeDays": 1,
+        "requiredNoticeDays": 1,
+        "unservedNoticeDays": 0,
+        "salaryInLieuCents": 0,
+        "netSettlementCents": 0
+      },
+      "sourceRefs": [
+        "https://www.mom.gov.sg/employment-practices/termination-of-employment/termination-with-notice"
+      ],
+      "derivation": [
+        "1d statutory notice served (1d served) -> S$0 SIL — 1d served meets 1d statutory requirement"
+      ]
+    },
+    {
+      "id": "O20",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "sg-mom-ea-notice-2026",
+      "input": {
+        "serviceWeeks": "52",
+        "monthlyGrossSalarySgd": "5200.00",
+        "contractNoticeMonths": "0",
+        "noticeServedDays": "0",
+        "departureMode": "resign",
+        "workDaysPerWeek": "5",
+        "unusedAnnualLeaveDays": "0.0"
+      },
+      "expected": {
+        "dailyGrossRateCents": 24000,
+        "salaryInLieuCents": 120000,
+        "signedNoticePayCents": -120000
+      },
+      "sourceRefs": [
+        "https://www.mom.gov.sg/employment-practices/termination-of-employment/termination-with-notice"
+      ],
+      "derivation": [
+        "Exact weekly math: S$5,200/mo, 1w statutory (7d unserved) = S$1,200.00 — 520000*12/52 = 120000c exact"
+      ]
+    },
+    {
+      "id": "O21",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "sg-mom-ea-notice-2026",
+      "input": {
+        "serviceWeeks": "104",
+        "monthlyGrossSalarySgd": "5200.00",
+        "contractNoticeMonths": "0",
+        "noticeServedDays": "0",
+        "departureMode": "resign",
+        "workDaysPerWeek": "5",
+        "unusedAnnualLeaveDays": "0.0"
+      },
+      "expected": {
+        "defaultNoticeDays": 14,
+        "salaryInLieuCents": 240000
+      },
+      "sourceRefs": [
+        "https://www.mom.gov.sg/employment-practices/termination-of-employment/termination-with-notice"
+      ],
+      "derivation": [
+        "Exact weekly math: S$5,200/mo, 2w statutory (14d unserved) = S$2,400.00 — 520000*12*14/364 = 240000c exact"
+      ]
+    },
+    {
+      "id": "O22",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "sg-mom-ea-notice-2026",
+      "input": {
+        "serviceWeeks": "260",
+        "monthlyGrossSalarySgd": "5200.00",
+        "contractNoticeMonths": "0",
+        "noticeServedDays": "0",
+        "departureMode": "terminate",
+        "workDaysPerWeek": "5",
+        "unusedAnnualLeaveDays": "0.0"
+      },
+      "expected": {
+        "defaultNoticeDays": 28,
+        "salaryInLieuCents": 480000,
+        "signedNoticePayCents": 480000,
+        "netSettlementCents": 480000
+      },
+      "sourceRefs": [
+        "https://www.mom.gov.sg/employment-practices/termination-of-employment/termination-with-notice"
+      ],
+      "derivation": [
+        "Exact weekly math: S$5,200/mo, 4w statutory (28d unserved) = S$4,800.00 — 520000*12*28/364 = 480000c exact"
+      ]
+    },
+    {
+      "id": "O23",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "sg-mom-ea-notice-2026",
+      "input": {
+        "serviceWeeks": "52",
+        "monthlyGrossSalarySgd": "5200.00",
+        "contractNoticeMonths": "0",
+        "noticeServedDays": "4",
+        "departureMode": "resign",
+        "workDaysPerWeek": "5",
+        "unusedAnnualLeaveDays": "0.0"
+      },
+      "expected": {
+        "requiredNoticeDays": 7,
+        "unservedNoticeDays": 3,
+        "salaryInLieuCents": 51429,
+        "signedNoticePayCents": -51429
+      },
+      "sourceRefs": [
+        "https://www.mom.gov.sg/employment-practices/termination-of-employment/termination-with-notice"
+      ],
+      "derivation": [
+        "Partial statutory notice: S$5,200, 1w (7d), 4d served (3d unserved) — 520000*12*3/364 = 51428.571 -> 51429c"
+      ]
+    },
+    {
+      "id": "O24",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "sg-mom-ea-notice-2026",
+      "input": {
+        "serviceWeeks": "260",
+        "monthlyGrossSalarySgd": "5200.00",
+        "contractNoticeMonths": "0",
+        "noticeServedDays": "14",
+        "departureMode": "terminate",
+        "workDaysPerWeek": "5",
+        "unusedAnnualLeaveDays": "0.0"
+      },
+      "expected": {
+        "requiredNoticeDays": 28,
+        "unservedNoticeDays": 14,
+        "salaryInLieuCents": 240000,
+        "netSettlementCents": 240000
+      },
+      "sourceRefs": [
+        "https://www.mom.gov.sg/employment-practices/termination-of-employment/termination-with-notice"
+      ],
+      "derivation": [
+        "Partial 4w statutory: S$5,200, 260w, 14d served (14d unserved), terminate — Half of 4w = 2w = 240000c"
+      ]
+    },
+    {
+      "id": "O25",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "sg-mom-ea-notice-2026",
+      "input": {
+        "serviceWeeks": "10",
+        "monthlyGrossSalarySgd": "5000.00",
+        "contractNoticeMonths": "0",
+        "noticeServedDays": "0",
+        "departureMode": "resign",
+        "workDaysPerWeek": "5.5",
+        "unusedAnnualLeaveDays": "0.0"
+      },
+      "expected": {
+        "dailyGrossRateCents": 20979,
+        "salaryInLieuCents": 20979
+      },
+      "sourceRefs": [
+        "https://www.mom.gov.sg/employment-practices/termination-of-employment/termination-with-notice"
+      ],
+      "derivation": [
+        "Work week 5.5d daily rate: S$5,000 -> S$209.79/day — 500000*12/286 = 20979.02 -> 20979c"
+      ]
+    },
+    {
+      "id": "O26",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "sg-mom-ea-notice-2026",
+      "input": {
+        "serviceWeeks": "10",
+        "monthlyGrossSalarySgd": "5000.00",
+        "contractNoticeMonths": "0",
+        "noticeServedDays": "0",
+        "departureMode": "resign",
+        "workDaysPerWeek": "6",
+        "unusedAnnualLeaveDays": "0.0"
+      },
+      "expected": {
+        "dailyGrossRateCents": 19231,
+        "salaryInLieuCents": 19231
+      },
+      "sourceRefs": [
+        "https://www.mom.gov.sg/employment-practices/termination-of-employment/termination-with-notice"
+      ],
+      "derivation": [
+        "Work week 6d daily rate: S$5,000 -> S$192.31/day — 500000*12/312 = 19230.769 -> 19231c"
+      ]
+    },
+    {
+      "id": "O27",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "sg-mom-ea-notice-2026",
+      "input": {
+        "serviceWeeks": "52",
+        "monthlyGrossSalarySgd": "5200.00",
+        "contractNoticeMonths": "0",
+        "noticeServedDays": "7",
+        "departureMode": "resign",
+        "workDaysPerWeek": "6",
+        "unusedAnnualLeaveDays": "5.0"
+      },
+      "expected": {
+        "dailyGrossRateCents": 20000,
+        "salaryInLieuCents": 0,
+        "leaveEncashmentCents": 100000,
+        "netSettlementCents": 100000
+      },
+      "sourceRefs": [
+        "https://www.mom.gov.sg/employment-practices/termination-of-employment/termination-with-notice"
+      ],
+      "derivation": [
+        "Work week 6d exact: S$5,200 -> S$200.00/day + 5.0d leave = S$1,000.00 — 520000*12/312 = 20000c; 20000*5 = 100000c"
+      ]
+    },
+    {
+      "id": "O28",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "sg-mom-ea-notice-2026",
+      "input": {
+        "serviceWeeks": "52",
+        "monthlyGrossSalarySgd": "5200.00",
+        "contractNoticeMonths": "0",
+        "noticeServedDays": "0",
+        "departureMode": "resign",
+        "workDaysPerWeek": "5",
+        "unusedAnnualLeaveDays": "4.0"
+      },
+      "expected": {
+        "dailyGrossRateCents": 24000,
+        "salaryInLieuCents": 120000,
+        "signedNoticePayCents": -120000,
+        "leaveEncashmentCents": 96000,
+        "netSettlementCents": -24000
+      },
+      "sourceRefs": [
+        "https://www.mom.gov.sg/employment-practices/termination-of-employment/termination-with-notice"
+      ],
+      "derivation": [
+        "Leave encashment + resign buyout offset: S$5,200, 1w unserved, 4.0d leave — 96000 - 120000 = -24000c (-S$240.00)"
+      ]
+    },
+    {
+      "id": "O29",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "sg-mom-ea-notice-2026",
+      "input": {
+        "serviceWeeks": "52",
+        "monthlyGrossSalarySgd": "5200.00",
+        "contractNoticeMonths": "0",
+        "noticeServedDays": "0",
+        "departureMode": "terminate",
+        "workDaysPerWeek": "5",
+        "unusedAnnualLeaveDays": "4.0"
+      },
+      "expected": {
+        "dailyGrossRateCents": 24000,
+        "salaryInLieuCents": 120000,
+        "signedNoticePayCents": 120000,
+        "leaveEncashmentCents": 96000,
+        "netSettlementCents": 216000
+      },
+      "sourceRefs": [
+        "https://www.mom.gov.sg/employment-practices/termination-of-employment/termination-with-notice"
+      ],
+      "derivation": [
+        "Leave encashment + terminate SIL: S$5,200, 1w unserved, 4.0d leave — 96000 + 120000 = 216000c (S$2,160.00)"
+      ]
+    },
+    {
+      "id": "O30",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "sg-mom-ea-notice-2026",
+      "input": {
+        "serviceWeeks": "52",
+        "monthlyGrossSalarySgd": "5000.00",
+        "contractNoticeMonths": "0",
+        "noticeServedDays": "7",
+        "departureMode": "resign",
+        "workDaysPerWeek": "5",
+        "unusedAnnualLeaveDays": "2.5"
+      },
+      "expected": {
+        "dailyGrossRateCents": 23077,
+        "leaveEncashmentCents": 57693,
+        "netSettlementCents": 57693
+      },
+      "sourceRefs": [
+        "https://www.mom.gov.sg/employment-practices/termination-of-employment/termination-with-notice"
+      ],
+      "derivation": [
+        "Half-day leave HALF_UP rounding: S$5,000, 5d, 2.5d leave -> S$576.93 — 23077 * 25 / 10 = 57692.5 -> 57693c HALF_UP"
+      ]
+    },
+    {
+      "id": "O31",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "sg-mom-ea-notice-2026",
+      "input": {
+        "serviceWeeks": "10",
+        "monthlyGrossSalarySgd": "1.00",
+        "contractNoticeMonths": "0",
+        "noticeServedDays": "0",
+        "departureMode": "resign",
+        "workDaysPerWeek": "5",
+        "unusedAnnualLeaveDays": "0.0"
+      },
+      "expected": {
+        "dailyGrossRateCents": 5,
+        "salaryInLieuCents": 5,
+        "signedNoticePayCents": -5,
+        "netSettlementCents": -5
+      },
+      "sourceRefs": [
+        "https://www.mom.gov.sg/employment-practices/termination-of-employment/termination-with-notice"
+      ],
+      "derivation": [
+        "MIN BOUNDARY: S$1.00 gross, 10w (<26w), 0 served — 100*12/260 = 4.615 -> 5c"
+      ]
+    },
+    {
+      "id": "O32",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "sg-mom-ea-notice-2026",
+      "input": {
+        "serviceWeeks": "52",
+        "monthlyGrossSalarySgd": "500000.00",
+        "contractNoticeMonths": "12",
+        "noticeServedDays": "0",
+        "departureMode": "terminate",
+        "workDaysPerWeek": "5",
+        "unusedAnnualLeaveDays": "0.0"
+      },
+      "expected": {
+        "requiredNoticeDays": 360,
+        "unservedNoticeDays": 360,
+        "salaryInLieuCents": 600000000,
+        "signedNoticePayCents": 600000000,
+        "netSettlementCents": 600000000
+      },
+      "sourceRefs": [
+        "https://www.mom.gov.sg/employment-practices/termination-of-employment/termination-with-notice"
+      ],
+      "derivation": [
+        "MAX BOUNDARY: S$500,000.00 gross, 12m contract, 0 served, terminate — 12m * S$500,000 = S$6,000,000.00"
+      ]
+    },
+    {
+      "id": "O33",
+      "kind": "boundary",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2019-04-01",
+      "ruleVersion": "sg-mom-ea-notice-2026",
+      "input": {
+        "serviceWeeks": "52",
+        "monthlyGrossSalarySgd": "5000.00",
+        "contractNoticeMonths": "0",
+        "noticeServedDays": "0",
+        "departureMode": "resign",
+        "workDaysPerWeek": "5",
+        "unusedAnnualLeaveDays": "0.0"
+      },
+      "expected": {
+        "defaultNoticeDays": 7,
+        "salaryInLieuCents": 115385
+      },
+      "sourceRefs": [
+        "https://www.mom.gov.sg/employment-practices/termination-of-employment/termination-with-notice"
+      ],
+      "derivation": [
+        "WINDOW START 2019-04-01: Default 52w statutory 1w — Effective start 2019-04-01 active"
+      ]
+    },
+    {
+      "id": "O34",
+      "kind": "boundary",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-12-31",
+      "ruleVersion": "sg-mom-ea-notice-2026",
+      "input": {
+        "serviceWeeks": "52",
+        "monthlyGrossSalarySgd": "5000.00",
+        "contractNoticeMonths": "0",
+        "noticeServedDays": "0",
+        "departureMode": "resign",
+        "workDaysPerWeek": "5",
+        "unusedAnnualLeaveDays": "0.0"
+      },
+      "expected": {
+        "defaultNoticeDays": 7,
+        "salaryInLieuCents": 115385
+      },
+      "sourceRefs": [
+        "https://www.mom.gov.sg/employment-practices/termination-of-employment/termination-with-notice"
+      ],
+      "derivation": [
+        "WINDOW END 2026-12-31: Default 52w statutory 1w — Effective end 2026-12-31 active"
+      ]
+    }
+  ]
+}

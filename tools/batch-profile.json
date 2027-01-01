@@ -1,0 +1,69 @@
+{
+  "version": "1.1.0",
+  "sourceVersion": "calculator-kit-1.1.0",
+  "shared": [
+    "calc-kit.js",
+    "tools/calculator-kit/calc-kit.css",
+    "tools/calculator-kit/runtime/json-schema-check.mjs",
+    "tools/calculator-kit/runtime/numeric.mjs",
+    "tools/calculator-kit/runtime/calendar.mjs",
+    "tools/calculator-kit/runtime/guardrails.mjs",
+    "tools/calculator-kit/runtime/primitives.mjs",
+    "tools/calculator-kit/runtime/validate.mjs",
+    "tools/calculator-kit/runtime/engine.mjs",
+    "tools/calculator-kit/runtime/runtime-ui.mjs"
+  ],
+  "artifacts": [
+    "calc-descriptor.js",
+    "tools/calculator-kit/descriptor.json",
+    "tools/calculator-kit/calculator-kit.lock.json",
+    "tools/oracles/index.json"
+  ],
+  "checks": {
+    "amountInput": {
+      "kind": "amount",
+      "basis": "SG-MOM-GROSS-SGD: Strict 2dp SGD monthly gross salary parser (S$1.00..S$500,000.00, ungrouped, unsigned)",
+      "regional": true
+    },
+    "serviceWeeksField": {
+      "kind": "field",
+      "basis": "Exact completed weeks of service for Employment Act Sec. 10(3) (0..2600 integer)",
+      "regional": true
+    },
+    "contractNoticeMonthsField": {
+      "kind": "field",
+      "basis": "Explicit contractual notice in whole months (0=statutory default, 1..12)",
+      "regional": true
+    },
+    "noticeServedDaysField": {
+      "kind": "field",
+      "basis": "Calendar days of notice served (0..365 integer)",
+      "regional": true
+    },
+    "departureModeField": {
+      "kind": "field",
+      "basis": "Departure direction enum (resign / terminate)",
+      "regional": true
+    },
+    "workDaysPerWeekField": {
+      "kind": "field",
+      "basis": "MOM work schedule enum (5 / 5.5 / 6 days per week)",
+      "regional": true
+    },
+    "sec10_26WeeksCliff": {
+      "kind": "boundary",
+      "basis": "Employment Act Sec. 10(3) exact <26 weeks cliff: 25w = 1 day; 26w = 7 days (1 week)",
+      "regional": true
+    },
+    "sec10_2YearCliff": {
+      "kind": "boundary",
+      "basis": "Employment Act Sec. 10(3) exact 2-year (104w) cliff: 103w = 7 days; 104w = 14 days (2 weeks)",
+      "regional": true
+    },
+    "sec10_5YearCliff": {
+      "kind": "boundary",
+      "basis": "Employment Act Sec. 10(3) exact 5-year (260w) cliff: 259w = 14 days; 260w = 28 days (4 weeks)",
+      "regional": true
+    }
+  }
+}
